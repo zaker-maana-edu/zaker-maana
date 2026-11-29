@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zaker-maana-edu.github.io/zaker-maana/sitemap.xml
