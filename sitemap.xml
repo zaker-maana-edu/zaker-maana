@@ -1,4 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://zaker-maana-edu.github.io/zaker-maana/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/lessons.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p4-sci.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p4-soc.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p4-ara.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p4-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p4-eng.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p4-ict.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/kg-ara.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/kg-eng.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/kg-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p5-ara.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p5-sci.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p5-soc.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p5-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p6-sci.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p6-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p6-soc.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr1-sci.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr1-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr1-soc.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr1-ara.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr2-sci.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr2-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr2-soc.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr3-sci.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr3-eng.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr3-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/pr3-soc.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p1-ara.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p1-eng.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p1-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p2-ara.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p2-eng.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p2-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p3-ara.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p3-eng.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zaker-maana-edu.github.io/zaker-maana/p3-mat.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
