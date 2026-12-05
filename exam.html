@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحان محسوب | ذاكر معانا</title>
+<style>
+  :root{--bg:#fdf6ec;--ink:#233;--acc:#2a9d8f;--gold:#e9a23b;--red:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:900px;margin:0 auto;padding:18px}
+  h1{font-size:22px;margin:6px 0 12px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  label{font-weight:600;font-size:14px;display:block;margin:8px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+  button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  button.g{background:var(--gold)}
+  button[disabled]{opacity:.5;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:150px}
+  .tabs{display:flex;gap:8px;margin:12px 0}
+  .tab{padding:9px 16px;border-radius:12px;background:#fff;border:1px solid #e3d9c8;cursor:pointer;font-weight:700}
+  .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .sm{font-size:13px;color:#667}
+  .note{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .note.bad{background:#fdecea;border-color:#f2b8b2;color:#8e2b22}
+  .hidden{display:none}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:5}
+  .clock{font-weight:800;font-size:20px;color:var(--acc)}
+  .clock.warn{color:var(--red)}
+  .q{border:1px solid #eee;border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}
+  .q .t{font-weight:700;margin-bottom:6px}
+  .opt{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:9px;cursor:pointer}
+  .opt:hover{background:#f2f8f7}
+  .opt input{width:auto}
+  .ok{color:#1e7f5c;font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px;border-bottom:1px solid #eee;text-align:right}
+  thead th{background:#f6f2ea}
+  .big{font-size:34px;font-weight:800;color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sm"><a href="./index.html">ذاكر معانا</a> · امتحان محسوب</div>
+  <h1>امتحان محسوب</h1>
+
+  <div class="tabs">
+    <div class="tab on" id="tE">امتحان</div>
+    <div class="tab" id="tL">الليدربورد</div>
+  </div>
+
+  <div id="pE">
+    <div class="card" id="c1">
+      <div class="sm">اكتب كود الطالب، بعدها اختار الدرس (أو امتحان شامل) وعدد الأسئلة والوقت.</div>
+      <label for="code">كود الطالب</label>
+      <input id="code" type="text" autocomplete="off" placeholder="مثال: ABCD1234EFGH">
+      <div class="row" style="margin-top:10px"><div><button id="btnIn">دخول</button></div></div>
+      <div id="msg" class="note hidden"></div>
+    </div>
+
+    <div id="c2" class="card hidden">
+      <div class="row">
+        <div><span class="sm">الطالب:</span> <b id="sname"></b> <span class="sm" id="sstage"></span></div>
+        <div style="flex:0"><button id="btnOut" class="g">خروج</button></div>
+      </div>
+      <label for="les">الامتحان على</label>
+      <select id="les"></select>
+      <div class="row" style="margin-top:10px">
+        <div><label for="nq">عدد الأسئلة</label><select id="nq"><option value="10">١٠</option><option value="20" selected>٢٠</option><option value="30">٣٠</option></select></div>
+        <div><label for="mn">الوقت</label><select id="mn"><option value="5">٥ دقايق</option><option value="10">١٠ دقايق</option><option value="15" selected>١٥ دقيقة</option><option value="20">٢٠ دقيقة</option></select></div>
+        <div style="flex:0"><button id="btnStart">ابدأ الامتحان</button></div>
+      </div>
+      <div id="hint" class="sm" style="margin-top:8px"></div>
+    </div>
+
+    <div id="exam" class="hidden">
+      <div class="bar">
+        <div><b id="prog">0 / 0</b> <span class="sm">سؤال</span></div>
+        <div class="clock" id="clock">15:00</div>
+        <div><button id="btnSend">تسليم الامتحان</button></div>
+      </div>
+      <div id="qlist"></div>
+      <div class="row" style="margin:14px 0"><div style="flex:0"><button id="btnSend2" class="g">تسليم الامتحان</button></div></div>
+    </div>
+
+    <div id="res" class="hidden"></div>
+  </div>
+
+  <div id="pL" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div><label for="lstg">المرحلة</label><select id="lstg"></select></div>
+        <div style="flex:0"><button id="btnLb">اعرض الليدربورد</button></div>
+      </div>
+      <div class="sm" style="margin-top:8px">الأسماء بتظهر بالاسم الأول وأول حرف من اسم العائلة.</div>
+    </div>
+    <div id="lbout"></div>
+  </div>
+
+  <div class="sm" style="margin:16px 0">الامتحان بيتحسب على السيرفر، والنتيجة بتتسجل في سجل الطالب على المنصة.</div>
+</div>
+
+<script>
+(function(){
+  var W='https://zaker-backend.ahmedprali.workers.dev/';
+  var $=function(i){return document.getElementById(i)};
+  var QD=null, loadingQ=null, ME=null, LES=[], EXAM=null, TICK=null;
+  var SN={KG:'تأسيس KG1',KG2:'تأسيس KG2',P1:'أولى ابتدائي',P2:'تانية ابتدائي',P3:'تالتة ابتدائي',P4:'رابعة ابتدائي',P5:'خامسة ابتدائي',P6:'سادسة ابتدائي',PR1:'أولى إعدادي',PR2:'تانية إعدادي',PR3:'تالتة إعدادي'};
+  var SB={ara:'اللغة العربية',eng:'اللغة الإنجليزية',mat:'الرياضيات',sci:'العلوم',soc:'الدراسات الاجتماعية',isl:'التربية الدينية الإسلامية',chr:'التربية الدينية المسيحية',ict:'تكنولوجيا المعلومات'};
+
+  function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function rd(p){return fetch(p,{cache:'default'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t.replace(/\n$/,'')})}
+  function note(id,t,bad){var e=$(id);e.textContent=t;e.className='note';if(bad)e.classList.add('bad')}
+
+  function loadQ(){
+    if(QD)return Promise.resolve(QD);
+    if(loadingQ)return loadingQ;
+    loadingQ=rd('index.html?v='+Date.now()).then(function(h){
+      var m=h.match(/__QDADD=(\{[^}]*\})/);
+      var add=m?JSON.parse(m[1]):{};
+      var re=/G\('([^']+)'/g,list=[],x;
+      while((x=re.exec(h)))list.push(x[1]);
+      var qb=list.filter(function(f){return f.indexOf('qbank-')===0});
+      return Promise.all([rd(list[1]),rd(list[2])].concat(qb.map(rd))).then(function(p){
+        var q=JSON.parse(p[0]+p[1]);
+        for(var i=2;i<p.length;i++){
+          try{var o=JSON.parse(p[i]);for(var k in o){if(!q.q[k])q.q[k]=o[k];else if(add[k])q.q[k]=q.q[k].concat(o[k]);}}catch(e){}
+        }
+        QD=q;return q;
+      });
+    });
+    return loadingQ;
+  }
+
+  $('tE').onclick=function(){tab('e')};
+  $('tL').onclick=function(){tab('l')};
+  function tab(w){
+    $('tE').className='tab'+(w==='e'?' on':'');
+    $('tL').className='tab'+(w==='l'?' on':'');
+    $('pE').className=w==='e'?'':'hidden';
+    $('pL').className=w==='l'?'':'hidden';
+  }
+
+  // ---- stage list for leaderboard
+  var STAGES=Object.keys(SN);
+  $('lstg').innerHTML=STAGES.map(function(s){return '<option value="'+s+'">'+esc(SN[s])+'</option>'}).join('');
+
+  $('btnIn').onclick=function(){
+    var c=$('code').value.trim();
+    if(!c){note('msg','اكتب كود الطالب.',1);return}
+    note('msg','بجيب بياناتك…');
+    post({action:'exam_lessons',code:c}).then(function(r){
+      if(!r||!r.ok){note('msg',(r&&r.error==='code')?'الكود مش مظبوط. اتأكد من الكود اللي على المنصة.':'مش قادر أدخل دلوقتي.',1);return}
+      ME={code:c,name:r.r.name,stage:r.r.stage};
+      LES=r.r.lessons||[];
+      $('msg').className='note hidden';
+      $('c1').className='card hidden';
+      $('c2').className='card';
+      $('sname').textContent=ME.name;
+      $('sstage').textContent='· '+esc(SN[ME.stage]||ME.stage);
+      var opts=['<option value="ALL">امتحان شامل ('+LES.length+' درس)</option>'];
+      LES.forEach(function(l,i){opts.push('<option value="'+i+'">'+esc(l.title)+' — '+esc(SB[l.subject]||l.subject||'')+' ('+l.n+' سؤال)</option>')});
+      $('les').innerHTML=opts.join('');
+      $('lstg').value=ME.stage;
+      $('hint').textContent='اختار الدرس أو الشامل، وحدد عدد الأسئلة والوقت، وبعدها ابدأ.';
+    }).catch(function(){note('msg','حصل خطأ في الشبكة.',1)});
+  };
+
+  $('btnOut').onclick=function(){
+    ME=null;$('c2').className='card hidden';$('c1').className='card';$('res').className='hidden';$('exam').className='hidden';$('code').value='';
+  };
+
+  function pickRandom(arr,n){
+    var a=arr.slice(),out=[];
+    while(a.length&&out.length<n){var i=Math.floor(Math.random()*a.length);out.push(a.splice(i,1)[0])}
+    return out;
+  }
+
+  $('btnStart').onclick=function(){
+    var v=$('les').value, nq=Number($('nq').value), mins=Number($('mn').value);
+    $('hint').textContent='بجيب الأسئلة…';
+    loadQ().then(function(qd){
+      var pool=[];
+      if(v==='ALL'){
+        var per=Math.max(1,Math.ceil(nq/Math.max(1,Math.min(LES.length,8))));
+        var les=pickRandom(LES,Math.min(LES.length,8));
+        les.forEach(function(l){
+          var arr=qd.q[l.qid]||[];
+          pickRandom(arr.map(function(o,i){return {qid:l.qid,qi:i,o:o}}),per).forEach(function(x){pool.push(x)});
+        });
+      } else {
+        var l=LES[Number(v)];
+        if(!l){$('hint').textContent='اختار الدرس.';return}
+        var arr=qd.q[l.qid]||[];
+        pool=arr.map(function(o,i){return {qid:l.qid,qi:i,o:o}});
+      }
+      pool=pickRandom(pool,nq);
+      if(!pool.length){$('hint').textContent='مفيش أسئلة كفاية في الاختيار ده.';return}
+      startExam(pool,mins,v);
+    }).catch(function(){$('hint').textContent='مش قادر أجيب الأسئلة، جرّب تاني.'});
+  };
+
+  function startExam(pool,mins,v){
+    EXAM={items:pool,answers:{},mins:mins,quiz:(v==='ALL'?'ALL':(LES[Number(v)]||{}).qid||'ALL'),left:mins*60};
+    $('c2').className='card hidden';
+    $('res').className='hidden';
+    $('exam').className='';
+    $('qlist').innerHTML=pool.map(function(x,i){
+      var o=x.o, ch=(o.choices||[]).map(function(c,k){
+        return '<label class="opt"><input type="radio" name="q'+i+'" data-i="'+i+'" data-k="'+k+'"><span>'+esc(c)+'</span></label>';
+      }).join('');
+      return '<div class="q"><div class="t">'+(i+1)+') '+esc(o.q||'')+'</div>'+ch+'</div>';
+    }).join('');
+    Array.prototype.forEach.call($('qlist').querySelectorAll('input[type=radio]'),function(rb){
+      rb.onchange=function(){
+        EXAM.answers[Number(rb.getAttribute('data-i'))]=Number(rb.getAttribute('data-k'));
+        $('prog').textContent=Object.keys(EXAM.answers).length+' / '+EXAM.items.length;
+      };
+    });
+    $('prog').textContent='0 / '+EXAM.items.length;
+    window.scrollTo(0,0);
+    if(TICK)clearInterval(TICK);
+    drawClock();
+    TICK=setInterval(function(){
+      EXAM.left--;
+      drawClock();
+      if(EXAM.left<=0){clearInterval(TICK);TICK=null;submit()}
+    },1000);
+  }
+
+  function drawClock(){
+    var s=Math.max(0,EXAM.left), m=Math.floor(s/60), ss=s%60;
+    var el=$('clock');
+    el.textContent=m+':'+(ss<10?'0':'')+ss;
+    el.className='clock'+(s<=60?' warn':'');
+  }
+
+  $('btnSend').onclick=function(){submit()};
+  $('btnSend2').onclick=function(){submit()};
+
+  function submit(){
+    if(!EXAM||EXAM.done)return;
+    var un=EXAM.items.length-Object.keys(EXAM.answers).length;
+    if(un>0&&EXAM.left>0&&!confirm('فيه '+un+' سؤال لسه مش متجاوب. تسلّم كده؟'))return;
+    EXAM.done=true;
+    if(TICK){clearInterval(TICK);TICK=null}
+    var secs=EXAM.mins*60-Math.max(0,EXAM.left);
+    var answers=EXAM.items.map(function(x,i){return {q:x.qid,qi:x.qi,p:(EXAM.answers[i]===undefined?-1:EXAM.answers[i])}});
+    $('exam').className='hidden';
+    $('res').className='';
+    $('res').innerHTML='<div class="card">بصحح الامتحان…</div>';
+    post({action:'exam_save',code:ME.code,quiz:EXAM.quiz,secs:secs,answers:answers}).then(function(r){
+      if(!r||!r.ok){$('res').innerHTML='<div class="card"><div class="note bad">مش قادر أسجّل النتيجة ('+esc(r&&r.error||'')+'). جرّب تاني.</div></div>';EXAM.done=false;return}
+      showRes(r.r,answers);
+    }).catch(function(){$('res').innerHTML='<div class="card"><div class="note bad">حصل خطأ في الشبكة، جرّب تسلّم تاني.</div></div>';EXAM.done=false});
+  }
+
+  function showRes(r,answers){
+    var pct=Math.round(100*r.score/r.total);
+    var mm=Math.floor(r.secs/60), ss=r.secs%60;
+    var h='<div class="card"><div class="row"><div><div class="sm">النتيجة</div><div class="big">'+r.score+' / '+r.total+'</div></div><div><div class="sm">النسبة</div><div class="big" style="color:'+(pct>=80?'#1e7f5c':pct>=50?'#b8860b':'#c0392b')+'">'+pct+'%</div></div><div><div class="sm">الوقت</div><div class="big">'+mm+':'+(ss<10?'0':'')+ss+'</div></div></div>';
+    h+='<div class="row" style="margin-top:12px"><div style="flex:0"><button id="btnAgain">امتحان تاني</button></div><div style="flex:0"><button id="btnLb2" class="g">شوف الليدربورد</button></div></div></div>';
+    h+='<div class="card"><h3 style="margin:0 0 8px">مراجعة الأسئلة</h3>';
+    r.rows.forEach(function(x,i){
+      var it=EXAM.items[i]||{}, o=it.o||{}, ch=(o.choices||[]);
+      var mine=(answers[i]&&answers[i].p>=0)?ch[answers[i].p]:null;
+      h+='<div class="q"><div class="t">'+(i+1)+') '+esc(o.q||'')+'</div>';
+      h+='<div>'+(x.ok?'<span class="ok">إجابتك صح ✓</span>':'<span class="bad">إجابتك غلط ✗</span>')+(mine!==null?' — اخترت: '+esc(mine):' — مفيش إجابة')+'</div>';
+      h+='<div class="sm">الإجابة الصح: <b>'+esc(ch[x.a]||'')+'</b></div>';
+      if(x.why)h+='<div class="sm">ليه: '+esc(x.why)+'</div>';
+      if(x.src)h+='<div class="sm">المصدر: '+esc(x.src)+'</div>';
+      h+='</div>';
+    });
+    h+='</div>';
+    $('res').innerHTML=h;
+    $('btnAgain').onclick=function(){$('res').className='hidden';$('c2').className='card';EXAM=null};
+    $('btnLb2').onclick=function(){tab('l');$('lstg').value=ME.stage;loadLb()};
+    window.scrollTo(0,0);
+  }
+
+  $('btnLb').onclick=function(){loadLb()};
+  function loadLb(){
+    var st=$('lstg').value;
+    $('lbout').innerHTML='<div class="card sm">بجيب الليدربورد…</div>';
+    post({action:'exam_lb',stage:st}).then(function(r){
+      if(!r||!r.ok){$('lbout').innerHTML='<div class="card"><div class="note bad">مش قادر أجيب الليدربورد.</div></div>';return}
+      var L=r.r.list||[];
+      if(!L.length){$('lbout').innerHTML='<div class="card"><div class="note">لسه محدش عمل امتحان في المرحلة دي.</div></div>';return}
+      var h='<div class="card"><h3 style="margin:0 0 8px">ليدربورد '+esc(SN[st]||st)+'</h3><table><thead><tr><th>#</th><th>الطالب</th><th>أحسن نتيجة</th><th>متوسط</th><th>امتحانات</th><th>آخر امتحان</th></tr></thead><tbody>';
+      L.forEach(function(x,i){
+        h+='<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td><b>'+x.best+'%</b></td><td>'+x.avg+'%</td><td>'+x.exams+'</td><td class="sm">'+(x.last?new Date(x.last).toLocaleDateString('ar-EG'):'—')+'</td></tr>';
+      });
+      $('lbout').innerHTML=h+'</tbody></table></div>';
+    });
+  }
+})();
+</script>
+</body>
+</html>
