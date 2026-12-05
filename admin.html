@@ -91,6 +91,14 @@
   function note(t,bad){var e=$('msg');e.textContent=t;e.className='note';if(bad)e.classList.add('bad');else e.classList.add('hidden')}
   function stg(s){return STG[s]||s||'—'}
 
+  function authFull(action,extra){
+    var b={action:action,token:TOK};for(var k in extra)b[k]=extra[k];
+    return post(b).then(function(r){
+      if(!r||!r.ok||r.error==='session'){TOK='';sessionStorage.removeItem('adm_tok');showLogin('انتهت الجلسة، سجّل الدخول تاني.');throw new Error('session')}
+      return r;
+    });
+  }
+
   function auth(action,extra){
     var b={action:action,token:TOK};for(var k in extra)b[k]=extra[k];
     return post(b).then(function(r){
@@ -103,7 +111,7 @@
 
   function loadAll(){
     return Promise.all([
-      auth('o_summary'),auth('o_tlist'),auth('o_classes'),auth('o_classdefs'),auth('o_hw'),auth('o_qa'),auth('o_students'),auth('o_cls_all')
+      auth('o_summary'),auth('o_tlist'),auth('o_classes'),auth('o_classdefs'),auth('o_hw'),authFull('o_qa').then(function(x){return x.rows||[]}),auth('o_students'),auth('o_cls_all')
     ]).then(function(v){
       D.stu=v[0]||[];D.tea=v[1]||[];D.cls=v[2]||{};D.cdef=v[3]||{};D.hw=v[4]||[];D.qa=v[5]||[];D.clsall=v[7]||[];
       var cm={};(v[6]||[]).forEach(function(s){cm[s.id]=s.cls||''});
