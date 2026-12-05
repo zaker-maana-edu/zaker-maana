@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم | ذاكر معانا</title>
+<style>
+  :root{--bg:#fdf6ec;--ink:#233;--acc:#2a9d8f;--gold:#e9a23b;--red:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px}
+  h1{font-size:22px;margin:6px 0 12px}
+  h2{font-size:17px;margin:0 0 8px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  label{font-weight:600;font-size:14px;display:block;margin:8px 0 4px}
+  input{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;font-family:inherit}
+  button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  button.g{background:var(--gold)}
+  button.s{background:#667;padding:8px 14px;font-size:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:150px}
+  .sm{font-size:13px;color:#667}
+  .note{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .note.bad{background:#fdecea;border-color:#f2b8b2;color:#8e2b22}
+  .hidden{display:none}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .kpi{background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .kpi .n{font-size:26px;font-weight:800;color:var(--acc)}
+  .kpi .l{font-size:13px;color:#667}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+  .tab{background:#fff;border:1px solid #e6e0d4;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 6px;border-bottom:1px solid #eee;text-align:right;vertical-align:top}
+  th{color:#667;font-weight:700;font-size:13px}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+  .pill.ok{background:#e6f6f1;color:#1e7f5c}
+  .pill.off{background:#fdecea;color:#8e2b22}
+  .scroll{overflow-x:auto}
+  .empty{color:#889;font-size:14px;padding:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sm"><a href="./index.html">ذاكر معانا</a> · لوحة التحكم</div>
+  <h1>لوحة تحكم الإدارة</h1>
+
+  <div class="card" id="login">
+    <div class="sm">دخول الإدارة فقط — نفس بيانات دخول المنصة.</div>
+    <label for="u">اسم المستخدم</label>
+    <input id="u" type="text" autocomplete="username">
+    <label for="p">كلمة المرور</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:10px"><div style="flex:0"><button id="btnIn">دخول</button></div></div>
+    <div id="msg" class="note hidden"></div>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div class="row" style="margin:0 0 6px">
+      <div><span class="sm">مرحبًا، الإدارة.</span> <span class="sm" id="lastup"></span></div>
+      <div style="flex:0"><button id="btnRel" class="s">تحديث البيانات</button></div>
+      <div style="flex:0"><button id="btnOut" class="s">خروج</button></div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="tabs" id="tabs">
+      <div class="tab on" data-t="stu">الطلاب</div>
+      <div class="tab" data-t="tea">المدرّسين</div>
+      <div class="tab" data-t="cls">الفصول</div>
+      <div class="tab" data-t="hw">الواجبات</div>
+      <div class="tab" data-t="qa">أسئلة فيها أخطاء</div>
+    </div>
+
+    <div class="card" id="pane"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W='https://zaker-backend.ahmedprali.workers.dev/';
+  var $=function(i){return document.getElementById(i)};
+  var TOK=sessionStorage.getItem('adm_tok')||'';
+  var D={stu:[],tea:[],cls:{},cdef:{},hw:[],qa:[]}, TAB='stu';
+  var STG={KG:'كي جي 1',KG2:'كي جي 2',P1:'أولى ابتدائي',P2:'تانية ابتدائي',P3:'تالتة ابتدائي',P4:'رابعة ابتدائي',P5:'خامسة ابتدائي',P6:'سادسة ابتدائي',PR1:'أولى إعدادي',PR2:'تانية إعدادي',PR3:'تالتة إعدادي'};
+  var SUB={ara:'عربي',eng:'إنجليزي',mat:'رياضيات',sci:'علوم',soc:'دراسات',isl:'دين إسلامي',chr:'دين مسيحي',ict:'تكنولوجيا'};
+
+  function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function note(t,bad){var e=$('msg');e.textContent=t;e.className='note';if(bad)e.classList.add('bad');else e.classList.add('hidden')}
+  function stg(s){return STG[s]||s||'—'}
+
+  function auth(action,extra){
+    var b={action:action,token:TOK};for(var k in extra)b[k]=extra[k];
+    return post(b).then(function(r){
+      if(!r||!r.ok||r.error==='session'){TOK='';sessionStorage.removeItem('adm_tok');showLogin('انتهت الجلسة، سجّل الدخول تاني.');throw new Error('session')}
+      return r.r;
+    });
+  }
+
+  function showLogin(m){$('dash').className='hidden';$('login').className='card';if(m)note(m,1)}
+
+  function loadAll(){
+    return Promise.all([
+      auth('o_summary'),auth('o_tlist'),auth('o_classes'),auth('o_classdefs'),auth('o_hw'),auth('o_qa'),auth('o_students')
+    ]).then(function(v){
+      D.stu=v[0]||[];D.tea=v[1]||[];D.cls=v[2]||{};D.cdef=v[3]||{};D.hw=v[4]||[];D.qa=v[5]||[];
+      var cm={};(v[6]||[]).forEach(function(s){cm[s.id]=s.cls||''});
+      D.stu.forEach(function(s){s.cls=cm[s.id]||''});
+      $('login').className='hidden';$('dash').className='';
+      $('lastup').textContent='· آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+      renderKpis();renderPane();
+    });
+  }
+
+  function pct(a,b){return b?Math.round(a*100/b)+'%':'—'}
+
+  function renderKpis(){
+    var act=0,susp=0,att=0,tried=0,attDays=0;
+    D.stu.forEach(function(s){
+      if(s.status==='active')act++;else susp++;
+      attDays+=Number(s.attendance_days)||0;
+      (s.scores||[]).forEach(function(x){att+=Number(x.attempts)||0;});
+      if((s.scores||[]).length)tried++;
+    });
+    var ncls=0;Object.keys(D.cls||{}).forEach(function(k){ncls+=(D.cls[k]||[]).length});
+    var kp=[
+      ['طالب نشط',act],['طالب موقوف',susp],['مدرّس',D.tea.length],
+      ['فصل',ncls],['واجب',D.hw.length],['محاولة اختبار',att],
+      ['أيام حضور',attDays],['أسئلة فيها أخطاء',D.qa.length]
+    ];
+    $('kpis').innerHTML=kp.map(function(x){return '<div class="kpi"><div class="n">'+x[1]+'</div><div class="l">'+x[0]+'</div></div>'}).join('');
+  }
+
+  function renderPane(){
+    var h='';
+    if(TAB==='stu'){
+      if(!D.stu.length){h='<div class="empty">مفيش طلاب.</div>'}
+      else{
+        h='<div class="scroll"><table><tr><th>الطالب</th><th>الصف</th><th>الحالة</th><th>أيام حضور</th><th>اختبارات</th><th>متوسط أفضل نتيجة</th></tr>';
+        var rows=D.stu.slice().sort(function(a,b){return (a.stage||'').localeCompare(b.stage||'')||String(a.name).localeCompare(String(b.name))});
+        rows.forEach(function(s){
+          var n=0,best=0,tot=0;
+          (s.scores||[]).forEach(function(x){n+=Number(x.attempts)||0;best+=Number(x.best)||0;tot+=Number(x.total)||0;});
+          h+='<tr><td><b>'+esc(s.name)+'</b></td><td>'+esc(stg(s.stage))+'</td><td>'+
+             (s.status==='active'?'<span class="pill ok">نشط</span>':'<span class="pill off">موقوف</span>')+
+             '</td><td>'+(Number(s.attendance_days)||0)+'</td><td>'+n+'</td><td>'+pct(best,tot)+'</td></tr>';
+        });
+        h+='</table></div>';
+      }
+    }
+    if(TAB==='tea'){
+      if(!D.tea.length){h='<div class="empty">مفيش مدرّسين.</div>'}
+      else{
+        h='<div class="scroll"><table><tr><th>المدرّس</th><th>الصفوف</th><th>درجات الطلبة</th><th>طلاب مصرّح لهم</th><th>المواد</th></tr>';
+        D.tea.forEach(function(t){
+          var sg=(t.stages||[]).map(stg).join('، ')||'—';
+          var subs=(t.subjects||[]).map(function(x){return SUB[x]||x}).join('، ')||'—';
+          h+='<tr><td><b>'+esc(t.name)+'</b></td><td>'+esc(sg)+'</td><td>'+
+             (t.grades?'<span class="pill ok">مفتوح</span>':'<span class="pill off">مقفول</span>')+
+             '</td><td>'+((t.students||[]).length)+'</td><td>'+esc(subs)+'</td></tr>';
+        });
+        h+='</table></div>';
+      }
+    }
+    if(TAB==='cls'){
+      var keys=Object.keys(D.cls||{});
+      if(!keys.length){h='<div class="empty">مفيش فصول معرّفة.</div>'}
+      else{
+        h='<div class="scroll"><table><tr><th>الصف</th><th>الفصول</th><th>عدد الفصول</th></tr>';
+        keys.forEach(function(k){
+          var names=(D.cls[k]||[]);
+          var counts={};
+          D.stu.forEach(function(s){if(s.stage===k&&s.cls)counts[s.cls]=(counts[s.cls]||0)+1});
+          var cell=names.length?names.map(function(n){return esc(n)+(counts[n]?' <span class="sm">('+counts[n]+' طالب)</span>':'')}).join('، '):'—';
+          h+='<tr><td>'+esc(stg(k))+'</td><td>'+cell+'</td><td>'+names.length+'</td></tr>';
+        });
+        h+='</table></div>';
+      }
+    }
+    if(TAB==='hw'){
+      if(!D.hw.length){h='<div class="empty">مفيش واجبات.</div>'}
+      else{
+        h='<div class="scroll"><table><tr><th>الواجب</th><th>الصف</th><th>المدرّس</th><th>عدد الأسئلة</th><th>الكود</th></tr>';
+        D.hw.forEach(function(x){
+          h+='<tr><td><b>'+esc(x.title||'—')+'</b></td><td>'+esc(stg(x.stage))+'</td><td>'+esc(x.teacher||'')+
+             '</td><td>'+(Number(x.n)||0)+'</td><td>'+esc(x.code||'—')+'</td></tr>';
+        });
+        h+='</table></div>';
+      }
+    }
+    if(TAB==='qa'){
+      if(!D.qa.length){h='<div class="empty">مفيش أسئلة عليها أخطاء لحد دلوقتي.</div>'}
+      else{
+        h='<div class="scroll"><table><tr><th>السؤال (الدرس)</th><th>مرات الظهور</th><th>غلط</th><th>نسبة الغلط</th></tr>';
+        D.qa.slice(0,120).forEach(function(x){
+          h+='<tr><td>'+esc(x.title||x.quiz)+'</td><td>'+(Number(x.n)||0)+'</td><td><b>'+(Number(x.wrong)||0)+'</b></td><td>'+pct(Number(x.wrong)||0,Number(x.n)||0)+'</td></tr>';
+        });
+        h+='</table></div>';
+      }
+    }
+    $('pane').innerHTML=h;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){
+    t.onclick=function(){
+      TAB=t.getAttribute('data-t');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.className='tab'});
+      t.className='tab on';renderPane();
+    };
+  });
+
+  $('btnIn').onclick=function(){
+    var u=$('u').value.trim(),p=$('p').value;
+    if(!u||!p){note('اكتب اسم المستخدم وكلمة المرور.',1);return}
+    note('بدخل…');
+    post({action:'o_login',user:u,pass:p}).then(function(r){
+      if(!r||!r.ok){
+        note(r&&r.error==='locked'?'الحساب مقفول مؤقتًا بعد محاولات كتير. جرّب بعد شوية.':'البيانات مش مظبوطة.',1);return;
+      }
+      TOK=r.token;sessionStorage.setItem('adm_tok',TOK);
+      $('p').value='';$('msg').className='note hidden';
+      loadAll().catch(function(){});
+    }).catch(function(){note('حصل خطأ في الشبكة.',1)});
+  };
+  $('p').addEventListener('keydown',function(e){if(e.key==='Enter')$('btnIn').click()});
+
+  $('btnRel').onclick=function(){$('lastup').textContent='· بحدّث…';loadAll().catch(function(){})};
+  $('btnOut').onclick=function(){
+    if(TOK)post({action:'o_logout',token:TOK}).catch(function(){});
+    TOK='';sessionStorage.removeItem('adm_tok');$('u').value='';$('p').value='';
+    showLogin('');
+  };
+
+  // استئناف جلسة الإدارة المحفوظة على المنصة (نفس «فاكرني»)
+  (function(){
+    var rt='';try{rt=localStorage.getItem('zk_rt')||''}catch(e){}
+    if(TOK){loadAll().catch(function(){});return}
+    if(rt&&rt.length>=40){
+      post({action:'o_resume',rt:rt}).then(function(r){
+        if(r&&r.ok&&r.token){TOK=r.token;sessionStorage.setItem('adm_tok',TOK);return loadAll()}
+        showLogin('');
+      }).catch(function(){showLogin('')});
+    } else showLogin('');
+  })();
+})();
+</script>
+</body>
+</html>
