@@ -157,10 +157,14 @@
     if(!cc||!sc){note('jmsg','اكتب كود الفصل وكود الطالب.',1);return}
     note('jmsg','بدخل الفصل…');
     var sid='j'+Math.random().toString(36).slice(2,18);
-    post({action:'join',code:sc,cls:cc,sid:sid,login:true}).then(function(r){
+    post({code:sc,sid:sid,login:true}).then(function(lg){
+      if(!lg||!lg.ok){note('jmsg','كود الطالب مش مظبوط.',1);return null}
+      return post({action:'join',code:sc,cls:cc,sid:sid});
+    }).then(function(r){
+      if(!r)return;
       if(!r||!r.ok){
         var e=r&&r.error;
-        note('jmsg',e==='code'?'كود الفصل مش مظبوط.':e==='stage'?'الفصل مش لمرحلتك.':e==='invalid'?'كود الطالب مش مظبوط.':'مش قادر أدخل الفصل.',1);
+        note('jmsg',e==='code'?'كود الفصل مش مظبوط.':e==='stage'?'الفصل مش لمرحلتك.':e==='invalid'?'كود الطالب مش مظبوط.':e==='other'?'فيه جلسة تانية مفتوحة للطالب — اقفل المنصة وجرب تاني.':'مش قادر أدخل الفصل ('+esc(e||'')+').',1);
         return;
       }
       note('jmsg','تمام — دخلت فصل «'+esc(r.r.name)+'» ('+esc(SN[r.r.stage]||r.r.stage)+'). المدرس هيشوفك في فصله.');
