@@ -4,15 +4,18 @@
 (function(){
   var CNT=/(\d+)\s*فيديو\s*و\s*(\d+)\s*تدريب/;
   function fixCounts(){
-    var as=document.querySelectorAll('#root a,#root button'),i,vids=0,drills=0,tx;
-    for(i=0;i<as.length;i++){tx=as[i].textContent||'';
-      if(tx.indexOf('شاهد الفيديو')>=0)vids++;
-      else if(/^\s*(?:✏️\s*)?تدريب\s*$/.test(tx))drills++;
+    var q=(window.__QD&&window.__QD.q)||{};
+    var total=document.querySelectorAll('#root .zk-lesson').length;
+    var links=document.querySelectorAll('#root a'),seen={},drills=0,i,h,k;
+    for(i=0;i<links.length;i++){h=links[i].getAttribute('href')||'';
+      if(h.indexOf('#/quiz/')===0){k=h.slice(7);if(!seen[k]){seen[k]=1;var arr=q[k];if(arr&&arr.length)drills++;}}
     }
-    if(!vids&&!drills)return;
+    if(!total)return;
     var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;
     while(n=w.nextNode()){var v=n.nodeValue;
-      if(v&&CNT.test(v))n.nodeValue=v.replace(CNT,vids+' فيديو و'+drills+' تدريب');
+      if(v&&/(\d+)\s*فيديو\s*و\s*(\d+)\s*تدريب/.test(v)){
+        n.nodeValue=v.replace(/(\d+)\s*فيديو\s*و\s*(\d+)\s*تدريب/,total+' فيديو و'+drills+' تدريب');
+      }
     }
   }
   var labT=null;
