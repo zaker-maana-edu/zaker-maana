@@ -73,7 +73,10 @@
       if(!r||!r.ok){ ttl.textContent='الدرس'; showMsg('مش لاقي الدرس ده على المنصة.'); return; }
       var L=r.r;
       ttl.textContent=L.title||'الدرس';
-      sub.textContent=[L.stage,L.subject,L.term].filter(Boolean).join(' · ')+(L.hidden?' · (مخفي)':'');
+      var SN={KG:'تأسيس KG1',KG2:'تأسيس KG2',P1:'أولى ابتدائي',P2:'تانية ابتدائي',P3:'تالتة ابتدائي',P4:'رابعة ابتدائي',P5:'خامسة ابتدائي',P6:'سادسة ابتدائي',PR1:'أولى إعدادي',PR2:'تانية إعدادي',PR3:'تالتة إعدادي'};
+      var SB={ara:'اللغة العربية',eng:'اللغة الإنجليزية',mat:'الرياضيات',sci:'العلوم',soc:'الدراسات الاجتماعية',isl:'التربية الدينية الإسلامية',chr:'التربية الدينية المسيحية',ict:'تكنولوجيا المعلومات'};
+      var TR={t1:'الترم الأول',t2:'الترم الثاني'};
+      sub.textContent=[SN[L.stage]||L.stage,SB[L.subject]||L.subject,TR[L.term]||L.term].filter(Boolean).join(' · ')+(L.hidden?' · (مخفي)':'');
       b1.href=L.url||'#';
       if(!L.url||L.hidden){ b1.className='btn off'; b1.removeAttribute('href') }
       b2.href='./#/quiz/'+encodeURIComponent(Q);
