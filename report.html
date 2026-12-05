@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير ولي الأمر | ذاكر معانا</title>
+<style>
+  :root{--bg:#fdf6ec;--ink:#233;--acc:#2a9d8f;--gold:#e9a23b;--red:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:900px;margin:0 auto;padding:18px}
+  h1{font-size:22px;margin:6px 0 12px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  label{font-weight:600;font-size:14px;display:block;margin:8px 0 4px}
+  input{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;font-family:inherit}
+  button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  button.g{background:var(--gold)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:170px}
+  .tabs{display:flex;gap:8px;margin:12px 0}
+  .tab{padding:9px 16px;border-radius:12px;background:#fff;border:1px solid #e3d9c8;cursor:pointer;font-weight:700}
+  .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .sm{font-size:13px;color:#667}
+  .note{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .note.bad{background:#fdecea;border-color:#f2b8b2;color:#8e2b22}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 8px;border-bottom:1px solid #eee;text-align:right}
+  thead th{background:#f6f2ea;font-size:13px}
+  .hidden{display:none}
+  .stu{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#f7f8f8;margin:6px 0;cursor:pointer}
+  .stu:hover{background:#eef7f5}
+  .rep{background:#fff;border-radius:14px;padding:22px 24px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid var(--acc);padding-bottom:10px;margin-bottom:14px}
+  .brand{font-size:24px;font-weight:800;color:var(--acc)}
+  .brand span{color:var(--gold)}
+  .rt{font-size:15px;font-weight:700}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;margin:0 0 14px}
+  .meta div{background:#f6f2ea;border-radius:10px;padding:6px 12px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+  .kpi{border:1px solid #e7e0d3;border-radius:12px;padding:10px 12px;text-align:center}
+  .kpi b{display:block;font-size:22px;color:var(--acc)}
+  .kpi small{color:#667;font-size:12px}
+  h3{font-size:15px;margin:16px 0 6px;color:#1e6d64}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{border:1px solid #e7e0d3;border-radius:12px;padding:10px 12px}
+  .box ul{margin:0;padding-inline-start:18px;font-size:14px}
+  .rec{background:#eef7f5;border:1px solid #cfe8e3;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:14px}
+  .sign{display:flex;justify-content:space-between;gap:20px;margin-top:26px;font-size:13px;color:#556}
+  .sign div{flex:1;border-top:1px dashed #bbb;padding-top:6px;text-align:center}
+  .pct{font-weight:700}
+  .g80{color:#1e7f5c}.m50{color:#b8860b}.l50{color:var(--red)}
+  @page{size:A4;margin:12mm}
+  @media print{
+    body{background:#fff}
+    .noprint{display:none!important}
+    .wrap{max-width:none;padding:0;margin:0}
+    .rep{box-shadow:none;border:0;border-radius:0;padding:0}
+    .kpi{border-color:#ccc}
+    .box{border-color:#ccc}
+    h3{color:#000}
+    .rec{background:#fff;border-color:#ccc}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sm noprint"><a href="./index.html">ذاكر معانا</a> · تقرير ولي الأمر</div>
+  <h1 class="noprint">تقرير متابعة الطالب — لولي الأمر</h1>
+
+  <div class="tabs noprint">
+    <div class="tab on" id="tS">للطالب / ولي الأمر</div>
+    <div class="tab" id="tT">للمدرس</div>
+  </div>
+
+  <!-- student / parent -->
+  <div id="pS">
+    <div class="card noprint" id="scard">
+      <div class="sm">اكتب كود الطالب اللي على المنصة، والتقرير هيظهر على طول — وتقدر تطبعه أو تحفظه PDF.</div>
+      <label for="scode">كود الطالب</label>
+      <input id="scode" type="text" autocomplete="off" placeholder="مثال: ABCD1234EFGH">
+      <div class="row" style="margin-top:10px"><div><button id="btnS">اعرض التقرير</button></div></div>
+      <div id="smsg" class="note hidden"></div>
+    </div>
+  </div>
+
+  <!-- teacher -->
+  <div id="pT" class="hidden">
+    <div id="tlogin" class="card noprint">
+      <div class="sm">ادخل بكود المدرس، بعدها اختار الطالب.</div>
+      <label for="tc">كود المدرس</label>
+      <input id="tc" type="text" autocomplete="off">
+      <div class="row" style="margin-top:10px"><div><button id="btnL">دخول</button></div></div>
+      <div id="lmsg" class="note hidden"></div>
+    </div>
+    <div id="tapp" class="hidden noprint">
+      <div class="card">
+        <div class="row">
+          <div><span class="sm">المدرس:</span> <b id="tname"></b></div>
+          <div style="flex:0"><button id="btnOut" class="g">خروج</button></div>
+        </div>
+        <div id="slist" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="repwrap" class="hidden">
+    <div class="row noprint" style="margin:10px 0">
+      <div style="flex:0"><button id="btnPrint">اطبع / احفظ PDF</button></div>
+      <div style="flex:0"><button id="btnBack" class="g">رجوع</button></div>
+    </div>
+    <div id="rep" class="rep"></div>
+  </div>
+
+  <div class="sm noprint" style="margin:16px 0">التقرير بيتولد آليًا من سجل إجابات الطالب على المنصة. لو لسه مفيش نشاط كفاية، خلي الطالب يحل تدريبات درس أو اتنين الأول.</div>
+</div>
+
+<script>
+(function(){
+  var W='https://zaker-backend.ahmedprali.workers.dev/';
+  var LS=window.localStorage, CK='zk_tcode';
+  var $=function(i){return document.getElementById(i)};
+  var TOK='', CUR=null;
+  var SN={KG:'تأسيس KG1',KG2:'تأسيس KG2',P1:'أولى ابتدائي',P2:'تانية ابتدائي',P3:'تالتة ابتدائي',P4:'رابعة ابتدائي',P5:'خامسة ابتدائي',P6:'سادسة ابتدائي',PR1:'أولى إعدادي',PR2:'تانية إعدادي',PR3:'تالتة إعدادي'};
+  var SB={ara:'اللغة العربية',eng:'اللغة الإنجليزية',mat:'الرياضيات',sci:'العلوم',soc:'الدراسات الاجتماعية',isl:'التربية الدينية الإسلامية',chr:'التربية الدينية المسيحية',ict:'تكنولوجيا المعلومات'};
+  function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function note(id,t,bad){var e=$(id);e.textContent=t;e.className='note';if(bad)e.classList.add('bad')}
+  function dt(t){return t?new Date(t).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):'—'}
+  function cls(p){return p>=80?'g80':p>=50?'m50':'l50'}
+
+  function tab(which){
+    $('tS').className='tab'+(which==='s'?' on':'');
+    $('tT').className='tab'+(which==='t'?' on':'');
+    $('pS').className=which==='s'?'':'hidden';
+    $('pT').className=which==='t'?'':'hidden';
+  }
+  $('tS').onclick=function(){tab('s')};
+  $('tT').onclick=function(){tab('t')};
+
+  function render(r){
+    CUR=r;
+    var avgTxt=r.avg===null?'—':r.avg+'%';
+    var h='<div class="rhead"><div class="brand">ذاكر <span>معانا</span></div><div class="rt">تقرير متابعة الطالب<br><span class="sm">لولي الأمر</span></div></div>';
+    h+='<div class="meta"><div>الطالب: <b>'+esc(r.name)+'</b></div><div>الصف: <b>'+esc(SN[r.stage]||r.stage)+'</b></div>'+(r.cls?'<div>الفصل: <b>'+esc(r.cls)+'</b></div>':'')+'<div>تاريخ التقرير: <b>'+dt(Date.now())+'</b></div></div>';
+    h+='<div class="kpis">'
+      +'<div class="kpi"><b>'+r.lessons+'</b><small>دروس اتدرّب عليها</small></div>'
+      +'<div class="kpi"><b>'+avgTxt+'</b><small>متوسط أفضل نتيجة</small></div>'
+      +'<div class="kpi"><b class="'+cls(r.pct)+'">'+r.pct+'%</b><small>نسبة الإجابات الصح</small></div>'
+      +'<div class="kpi"><b>'+r.answers+'</b><small>إجمالي الإجابات</small></div>'
+      +'<div class="kpi"><b class="g80">'+r.right+'</b><small>إجابات صح</small></div>'
+      +'<div class="kpi"><b class="l50">'+r.wrong+'</b><small>إجابات غلط</small></div>'
+      +'</div>';
+    if(r.rows&&r.rows.length){
+      h+='<h3>التدريبات اللي اتحلت</h3><table><thead><tr><th>الدرس</th><th>المادة</th><th>أفضل نتيجة</th><th>النسبة</th><th>محاولات</th><th>آخر نشاط</th></tr></thead><tbody>';
+      r.rows.forEach(function(x){
+        h+='<tr><td>'+esc(x.title)+'</td><td class="sm">'+esc(SB[x.subject]||x.subject||'—')+'</td><td>'+x.best+' / '+x.total+'</td><td class="pct '+cls(x.pct)+'">'+x.pct+'%</td><td>'+x.attempts+'</td><td class="sm">'+dt(x.t)+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    } else {
+      h+='<div class="note">لسه مفيش تدريبات اتحلت على المنصة — أول ما الطالب يبدأ، التقرير هيتملى لوحده.</div>';
+    }
+    h+='<div class="two" style="margin-top:14px">';
+    h+='<div class="box"><h3 style="margin-top:0">نقاط محتاجة مراجعة</h3>';
+    if(r.weak&&r.weak.length){
+      h+='<ul>'+r.weak.map(function(x){return '<li>'+esc(x.title)+' — أفضل نتيجة '+x.best+' من '+x.total+' ('+x.pct+'%)</li>'}).join('')+'</ul>';
+    } else { h+='<div class="sm">مفيش بيانات كفاية لسه.</div>'; }
+    h+='</div>';
+    h+='<div class="box"><h3 style="margin-top:0">أكتر حاجة اتحسنت</h3>';
+    if(r.imp&&r.imp.length){
+      h+='<ul>'+r.imp.map(function(x){return '<li>'+esc(x.title)+' — من '+x.first+'% لـ '+x.best+'% (+'+x.gain+')</li>'}).join('')+'</ul>';
+    } else { h+='<div class="sm">لسه محلتش نفس الدرس أكتر من مرة، فمفيش تحسن مقارن.</div>'; }
+    h+='</div></div>';
+
+    var rec='';
+    if(!r.answers){ rec='الطالب لسه ما بدأش يحل تدريبات على المنصة. ننصح بالبدء بتدريب قصير يوميًا.'; }
+    else if(r.pct>=80){ rec='المستوى كويس: '+r.pct+'% من الإجابات صح على '+r.lessons+' درس. الأفضل دلوقتي إنه يكمل دروس جديدة ويحافظ على المراجعة.'; }
+    else if(r.pct>=50){ rec='المستوى متوسط: '+r.pct+'% صح. محتاج يراجع '+(r.weak[0]?('«'+r.weak[0].title+'»'):'الدروس الأضعف')+' ويعيد التدريب عليها.'; }
+    else { rec='المستوى محتاج متابعة: '+r.pct+'% صح. ننصح بإعادة الدرس معاه خطوة بخطوة، وحل تدريب واحد كل يوم لحد ما النسبة تتحسن.'; }
+    if(r.last){ rec+=' آخر نشاط على المنصة: '+dt(r.last)+'.'; }
+    h+='<div class="rec"><b>توصية:</b> '+esc(rec)+'</div>';
+    h+='<div class="sign"><div>توقيع المدرس</div><div>توقيع ولي الأمر</div></div>';
+    $('rep').innerHTML=h;
+    $('repwrap').className='';
+    window.scrollTo(0,0);
+  }
+
+  // student / parent
+  $('btnS').onclick=function(){
+    var c=$('scode').value.trim();
+    if(!c){note('smsg','اكتب كود الطالب.',1);return}
+    note('smsg','بجيب البيانات…');
+    post({action:'rep',code:c}).then(function(r){
+      if(!r||!r.ok){
+        note('smsg',(r&&r.error==='code')?'الكود مش مظبوط. اتأكد من الكود اللي على المنصة.':'مش قادر أجيب التقرير دلوقتي.',1);
+        return;
+      }
+      $('smsg').className='note hidden';
+      render(r.r);
+    }).catch(function(){note('smsg','حصل خطأ في الشبكة.',1)});
+  };
+
+  // teacher
+  $('btnL').onclick=function(){
+    var c=$('tc').value.trim();
+    if(!c){note('lmsg','اكتب كود المدرس.',1);return}
+    note('lmsg','بدخل…');
+    post({code:c,login:true}).then(function(r){
+      if(!r||!r.ok||!r.teacher||!r.token){note('lmsg','الكود مش مظبوط أو الحساب مش مدرس.',1);return}
+      TOK=r.token;
+      try{LS.setItem(CK,c)}catch(e){}
+      $('tlogin').className='card noprint hidden'; $('tapp').className='noprint';
+      $('tname').textContent=r.name||'';
+      list();
+    }).catch(function(){note('lmsg','حصل خطأ في الشبكة.',1)});
+  };
+  function list(){
+    $('slist').innerHTML='<div class="sm">بجيب الطلبة…</div>';
+    post({action:'t_grades',token:TOK}).then(function(r){
+      if(!r||!r.ok){$('slist').innerHTML='<div class="note">مش قادر أجيب قايمة الطلبة ('+esc(r&&r.error||'')+').</div>';return}
+      var rows=r.students||[];
+      if(!rows.length){$('slist').innerHTML='<div class="sm">مفيش طلبة مخصصين لحسابك لسه.</div>';return}
+      $('slist').innerHTML=rows.map(function(x){
+        var n=(x.scores||[]).length;
+        return '<div class="stu" data-id="'+esc(x.id)+'"><div><b>'+esc(x.name)+'</b> <span class="sm">· '+esc(SN[x.stage]||x.stage)+' · '+n+' درس</span></div><div class="sm">اعرض التقرير ›</div></div>';
+      }).join('');
+      Array.prototype.forEach.call($('slist').querySelectorAll('.stu'),function(el){
+        el.onclick=function(){open_(el.getAttribute('data-id'))};
+      });
+    });
+  }
+  function open_(sid){
+    post({action:'t_rep',token:TOK,sid:sid}).then(function(r){
+      if(!r||!r.ok){alert('مش قادر أجيب تقرير الطالب ('+(r&&r.error||'')+').');return}
+      render(r.r);
+    });
+  }
+  $('btnOut').onclick=function(){
+    post({action:'t_logout',token:TOK}).catch(function(){});
+    try{LS.removeItem(CK)}catch(e){}
+    TOK='';$('tapp').className='hidden noprint';$('tlogin').className='card noprint';$('repwrap').className='hidden';
+  };
+  $('btnPrint').onclick=function(){window.print()};
+  $('btnBack').onclick=function(){$('repwrap').className='hidden';CUR=null};
+
+  // auto-login for teacher if code stored
+  try{
+    var saved=LS.getItem(CK);
+    if(saved){$('tc').value=saved;tab('t');$('btnL').click();}
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
