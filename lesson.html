@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس | ذاكر معانا</title>
+<style>
+  :root{--bg:#fdf6ec;--ink:#233;--acc:#2a9d8f;--red:#c0392b;--gold:#e9a23b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:900px;margin:0 auto;padding:18px}
+  h1{font-size:22px;margin:6px 0 4px}
+  .sub{color:#667;font-size:14px;margin-bottom:14px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .btn{display:inline-block;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:700;color:#fff;background:var(--acc);border:0;cursor:pointer;font-size:16px}
+  .btn.vid{background:var(--red)}
+  .btn.hw{background:var(--gold)}
+  .btn.off{background:#bbb;cursor:not-allowed}
+  .box{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .sm{font-size:13px;color:#667}
+  .q{font-weight:600;margin:14px 0 6px}
+  ol.ch{list-style:none;padding:0;margin:0}
+  ol.ch li{padding:6px 10px;border-radius:8px;background:#f6f7f8;margin:4px 0}
+  .note{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:14px}
+  .code{font-family:monospace;background:#eef;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sm"><a href="./index.html">ذاكر معانا</a> · صفحة الدرس</div>
+  <h1 id="ttl">بجيب الدرس…</h1>
+  <div class="sub" id="sub"></div>
+  <div class="btns">
+    <a id="b1" class="btn vid" href="#" target="_blank" rel="noopener">▶ شاهد الفيديو</a>
+    <a id="b2" class="btn" href="#">✏️ التدريبات</a>
+    <button id="b3" class="btn hw">📝 الواجب</button>
+  </div>
+  <div id="hwbox" class="box" style="display:none"></div>
+  <div id="qbox"></div>
+  <div id="msg" class="note" style="display:none"></div>
+</div>
+<script>
+(function(){
+  var W='https://zaker-backend.ahmedprali.workers.dev/';
+  function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+  function arg(n){var m=new RegExp('[?&]'+n+'=([^&]+)').exec(location.search);return m?decodeURIComponent(m[1]):''}
+  var Q=arg('q'), HW=arg('hw');
+  var ttl=document.getElementById('ttl'),sub=document.getElementById('sub'),msg=document.getElementById('msg');
+  var b1=document.getElementById('b1'),b2=document.getElementById('b2'),b3=document.getElementById('b3');
+  var hwbox=document.getElementById('hwbox'),qbox=document.getElementById('qbox');
+
+  function showMsg(t){msg.textContent=t;msg.style.display='block'}
+
+  function loadHw(id,title){
+    qbox.innerHTML='<div class="box">بجيب الواجب…</div>';
+    post({action:'hwq',id:id}).then(function(r){
+      if(!r||!r.ok){qbox.innerHTML='<div class="box">مش لاقي الواجب ده.</div>';return}
+      var items=r.r.items||[];
+      var h='<div class="box"><div class="q">'+esc(title||r.r.title||'واجب')+' — '+items.length+' سؤال</div>';
+      items.forEach(function(it,i){
+        h+='<div class="q">'+(i+1)+') '+esc(it.quiz)+' — سؤال '+((it.qi|0)+1)+'</div>';
+      });
+      h+='</div>';
+      qbox.innerHTML=h+'<div class="note">ده عرض الواجب بالأسئلة المختارة. التصحيح وتسجيل الدرجة بيتم في المنصة بنفس حساب الطالب.</div>';
+    });
+  }
+
+  function boot(){
+    if(HW){ ttl.textContent='الواجب'; b1.style.display='none'; b2.style.display='none'; b3.style.display='none'; loadHw(HW,''); return; }
+    if(!Q){ showMsg('الصفحة دي محتاجة رقم الدرس في الرابط: lesson.html?q=كود الدرس'); ttl.textContent='الدرس'; return; }
+    post({action:'les',quiz:Q}).then(function(r){
+      if(!r||!r.ok){ ttl.textContent='الدرس'; showMsg('مش لاقي الدرس ده على المنصة.'); return; }
+      var L=r.r;
+      ttl.textContent=L.title||'الدرس';
+      sub.textContent=[L.stage,L.subject,L.term].filter(Boolean).join(' · ')+(L.hidden?' · (مخفي)':'');
+      b1.href=L.url||'#';
+      if(!L.url||L.hidden){ b1.className='btn off'; b1.removeAttribute('href') }
+      b2.href='./#/quiz/'+encodeURIComponent(Q);
+      if(!L.n){ b2.className='btn off'; b2.removeAttribute('href'); b2.textContent='✏️ التدريبات (قريبًا)' }
+      else { b2.textContent='✏️ التدريبات ('+L.n+' سؤال)' }
+      var hw=L.hw||[];
+      if(!hw.length){ b3.className='btn off'; b3.textContent='📝 الواجب (لسه مفيش)' }
+      else if(hw.length===1){ b3.onclick=function(){ loadHw(hw[0].id,hw[0].title) } }
+      else {
+        hwbox.style.display='block';
+        hwbox.innerHTML='<div class="q">واجبات الدرس</div>'+hw.map(function(x,i){
+          return '<div><a href="?hw='+encodeURIComponent(x.id)+'">'+esc(x.title)+'</a> <span class="sm">('+x.n+' سؤال)</span></div>';
+        }).join('');
+        b3.onclick=function(){ hwbox.scrollIntoView({behavior:'smooth'}) };
+      }
+    }).catch(function(){ showMsg('حصل خطأ في التحميل، جرّب تحديث الصفحة.'); ttl.textContent='الدرس' });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
