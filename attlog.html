@@ -49,11 +49,18 @@ a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:9px 16px;border-r
   var T=tok(), mode='';
   if(!T){fail('محتاج تسجّل دخول على المنصة الأول في نفس المتصفح، وبعدها ارجع للصفحة دي.');return;}
   msg.textContent='بجيب الطلبة…';
-  post({action:'o_students',token:T}).then(function(r){
-    if(r&&r.ok){mode='admin';return r.r||r.students||[]}
-    return post({action:'t_grades',token:T}).then(function(t){
-      if(t&&t.ok){mode='teacher';return t.students||[]}
-      throw new Error('no');
+  var OT='';
+  function tk(){return mode==='admin'?OT:T}
+  post({action:'t_grades',token:T}).then(function(t){
+    if(t&&t.ok){mode='teacher';return t.students||[]}
+    return post({action:'o_resume',token:'',rt:T}).then(function(o){
+      if(!o||!o.ok||!o.token)throw new Error('auth');
+      OT=o.token;
+      return post({action:'o_students',token:OT}).then(function(s){
+        if(!s||!s.ok)throw new Error('perm');
+        mode='admin';
+        return s.r||s.students||[];
+      });
     });
   }).then(function(list){
     if(!list.length){fail('مفيش طلبة ظاهرين لحسابك.');return}
@@ -76,7 +83,7 @@ a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:9px 16px;border-r
   function load(id){
     if(!id)return;
     out.innerHTML='<div class="box">بجيب السجل…</div>';
-    post({action:(mode==='admin'?'o_attlog':'t_attlog'),token:T,id:String(id),limit:1000}).then(function(r){
+    post({action:(mode==='admin'?'o_attlog':'t_attlog'),token:tk(),id:String(id),limit:1000}).then(function(r){
       if(!r||!r.ok){out.innerHTML='<div class="box">مقدرتش أجيب السجل ('+((r&&r.error)||'خطأ')+').</div>';return}
       var rows=r.r||[];
       if(!rows.length){out.innerHTML='<div class="box">مفيش محاولات مسجلة للطالب ده لسه.</div>';return}
