@@ -156,7 +156,7 @@
     var cc=$('jcls').value.trim().toUpperCase(), sc=$('jstu').value.trim();
     if(!cc||!sc){note('jmsg','اكتب كود الفصل وكود الطالب.',1);return}
     note('jmsg','بدخل الفصل…');
-    var sid='j'+Math.random().toString(36).slice(2,18);
+    var sid='j'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
     post({code:sc,sid:sid,login:true}).then(function(lg){
       if(!lg||!lg.ok){note('jmsg','كود الطالب مش مظبوط.',1);return null}
       return post({action:'join',code:sc,cls:cc,sid:sid});
