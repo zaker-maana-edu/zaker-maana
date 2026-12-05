@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>واجبات المدرس | ذاكر معانا</title>
+<style>
+  :root{--bg:#fdf6ec;--ink:#233;--acc:#2a9d8f;--gold:#e9a23b;--red:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:980px;margin:0 auto;padding:18px}
+  h1{font-size:22px;margin:6px 0 12px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  label{font-weight:600;font-size:14px;display:block;margin:8px 0 4px}
+  input[type=text],select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;font-family:inherit}
+  button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  button.g{background:var(--gold)}
+  button:disabled{background:#bbb;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:180px}
+  .tabs{display:flex;gap:8px;margin:12px 0}
+  .tab{padding:9px 16px;border-radius:12px;background:#fff;border:1px solid #e3d9c8;cursor:pointer;font-weight:700}
+  .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .qitem{display:flex;gap:10px;align-items:start;padding:8px 10px;border-radius:10px;background:#f7f8f8;margin:6px 0}
+  .qitem input{margin-top:6px}
+  .q{font-weight:600}
+  .sm{font-size:13px;color:#667}
+  .note{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .ok{color:#1e7f5c;font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px;border-bottom:1px solid #eee;text-align:right}
+  .code{font-family:monospace;background:#eef;padding:2px 8px;border-radius:6px;font-size:15px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sm"><a href="./index.html">ذاكر معانا</a> · صفحة المدرس</div>
+  <h1>واجبات المدرس</h1>
+
+  <div id="login" class="card">
+    <div class="sm">ادخل بكود المدرس اللي واخده من الإدارة.</div>
+    <label for="tc">كود المدرس</label>
+    <input id="tc" type="text" autocomplete="off" placeholder="مثال: XXXX-XXXX-XXXX">
+    <div class="row" style="margin-top:10px">
+      <div><button id="btnLogin">دخول</button></div>
+    </div>
+    <div id="lmsg" class="note hidden"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div><span class="sm">المدرس:</span> <b id="tname"></b></div>
+        <div><span class="sm">المراحل:</span> <span id="tstages"></span></div>
+        <div style="flex:0"><button id="btnOut" class="g">خروج</button></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab on" id="tab1">١) اختيار الأسئلة</div>
+      <div class="tab" id="tab2">٢) واجباتي</div>
+    </div>
+
+    <div id="p1">
+      <div class="card">
+        <div class="row">
+          <div>
+            <label for="stg">المرحلة</label>
+            <select id="stg"></select>
+          </div>
+          <div>
+            <label for="les">الدرس</label>
+            <select id="les"></select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label for="ttl">عنوان الواجب</label>
+            <input id="ttl" type="text" placeholder="مثال: واجب درس البناء الضوئي">
+          </div>
+        </div>
+        <div class="note" id="hint">اختار المرحلة والدرس الأول.</div>
+      </div>
+      <div class="card hidden" id="qwrap">
+        <div class="row">
+          <div><b id="qcount">0</b> <span class="sm">مختار من <b id="qtot">0</b> سؤال (الحد الأقصى ٤٠)</span></div>
+          <div style="flex:0"><button id="btnMake" disabled>اعمل الواجب</button></div>
+        </div>
+        <div id="qlist" style="max-height:520px;overflow:auto;margin-top:8px"></div>
+      </div>
+      <div id="made"></div>
+    </div>
+
+    <div id="p2" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div><b>واجباتي</b></div>
+          <div style="flex:0"><button id="btnReload" class="g">تحديث</button></div>
+        </div>
+        <div id="mine" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W='https://zaker-backend.ahmedprali.workers.dev/';
+  var LS=window.localStorage, CK='zk_tcode';
+  var $=function(id){return document.getElementById(id)};
+  var TOK='', T=null, STAGES=[], QD=null, loadingQ=null, LESSONS=[], SEL={};
+
+  function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function rd(p){return fetch(p,{cache:'default'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t.replace(/\n$/,'')})}
+  var SN={KG:'تأسيس KG1',KG2:'تأسيس KG2',P1:'أولى ابتدائي',P2:'تانية ابتدائي',P3:'تالتة ابتدائي',P4:'رابعة ابتدائي',P5:'خامسة ابتدائي',P6:'سادسة ابتدائي',PR1:'أولى إعدادي',PR2:'تانية إعدادي',PR3:'تالتة إعدادي'};
+  var SB={ara:'اللغة العربية',eng:'اللغة الإنجليزية',mat:'الرياضيات',sci:'العلوم',soc:'الدراسات الاجتماعية',isl:'التربية الدينية الإسلامية',chr:'التربية الدينية المسيحية',ict:'تكنولوجيا المعلومات'};
+  function vidOf(u){var s=String(u||'');var m=s.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/)||s.match(/[?&]id=([A-Za-z0-9_-]{10,})/)||s.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/)||s.match(/[?&]v=([A-Za-z0-9_-]{6,})/);return m?m[1]:''}
+
+  function loadQ(){
+    if(QD)return Promise.resolve(QD);
+    if(loadingQ)return loadingQ;
+    loadingQ=rd('index.html?v='+Date.now()).then(function(h){
+      var m=h.match(/__QDADD=(\{[^}]*\})/);
+      var add=m?JSON.parse(m[1]):{};
+      var re=/G\('([^']+)'/g,list=[],x;
+      while((x=re.exec(h)))list.push(x[1]);
+      var qb=list.filter(function(f){return f.indexOf('qbank-')===0});
+      return Promise.all([rd(list[1]),rd(list[2])].concat(qb.map(rd))).then(function(p){
+        var q=JSON.parse(p[0]+p[1]);
+        for(var i=2;i<p.length;i++){
+          try{var o=JSON.parse(p[i]);for(var k in o){if(!q.q[k])q.q[k]=o[k];else if(add[k])q.q[k]=q.q[k].concat(o[k]);}}catch(e){}
+        }
+        QD=q;return q;
+      });
+    });
+    return loadingQ;
+  }
+
+  function showLoginMsg(t){var e=$('lmsg');e.textContent=t;e.className='note'}
+
+  function login(code){
+    showLoginMsg('بدخل…');
+    post({code:code,login:true}).then(function(r){
+      if(!r||!r.ok||!r.teacher||!r.token){showLoginMsg('الكود مش مظبوط أو الحساب مش مدرس.');return}
+      TOK=r.token; T=r;
+      try{LS.setItem(CK,code)}catch(e){}
+      $('login').className='card hidden';
+      $('app').className='';
+      $('tname').textContent=r.name||'';
+      STAGES=r.stages||[];
+      $('tstages').textContent=STAGES.map(function(s){return SN[s]||s}).join(' · ');
+      var sel=$('stg');
+      sel.innerHTML=STAGES.map(function(s){return '<option value="'+s+'">'+esc(SN[s]||s)+'</option>'}).join('');
+      sel.onchange=loadLessons;
+      loadLessons();
+    }).catch(function(){showLoginMsg('حصل خطأ في الشبكة، جرّب تاني.')});
+  }
+
+  function loadLessons(){
+    var st=$('stg').value;
+    $('les').innerHTML='<option>بجيب الدروس…</option>';
+    post({action:'t_preview',token:TOK,stage:st}).then(function(r){
+      if(!r||!r.ok){$('les').innerHTML='<option>مش قادر أجيب الدروس</option>';return}
+      LESSONS=(r.lessons||[]).map(function(l){return {qid:l.qid||vidOf(l.url),title:l.title||'',subject:l.subject||'',term:l.term||''}}).filter(function(l){return l.qid});
+      $('les').innerHTML=LESSONS.map(function(l,i){return '<option value="'+i+'">'+esc(l.title)+' — '+esc(SB[l.subject]||l.subject||'')+'</option>'}).join('');
+      $('les').onchange=loadQuestions;
+      loadQuestions();
+    });
+  }
+
+  function loadQuestions(){
+    var i=Number($('les').value||0), l=LESSONS[i];
+    if(!l){return}
+    $('hint').textContent='بجيب أسئلة الدرس…';
+    Promise.all([loadQ(),Promise.resolve()]).then(function(res){
+      var arr=(QD.q[l.qid]||[]);
+      $('qtot').textContent=arr.length;
+      SEL={};
+      if(!arr.length){$('hint').textContent='الدرس ده لسه مفيش فيه أسئلة في البنك.';$('qwrap').className='card hidden';return}
+      $('hint').textContent='الدرس: '+l.title+' — '+arr.length+' سؤال. علّم على اللي عايزه في الواجب.';
+      $('qwrap').className='card';
+      $('qlist').innerHTML=arr.map(function(o,qi){
+        var ch=(o.choices||[]).map(function(c,k){return '<div class="sm">• '+esc(c)+'</div>'}).join('');
+        return '<div class="qitem"><input type="checkbox" data-qi="'+qi+'"><div><div class="q">'+(qi+1)+') '+esc(o.q||'')+'</div>'+ch+'</div></div>';
+      }).join('');
+      Array.prototype.forEach.call($('qlist').querySelectorAll('input[type=checkbox]'),function(cb){
+        cb.onchange=function(){
+          var qi=Number(cb.getAttribute('data-qi'));
+          if(cb.checked){SEL[qi]=1;if(Object.keys(SEL).length>40){cb.checked=false;delete SEL[qi];alert('الحد الأقصى ٤٠ سؤال')}}
+          else delete SEL[qi];
+          var n=Object.keys(SEL).length;
+          $('qcount').textContent=n;
+          $('btnMake').disabled=n===0;
+        };
+      });
+      $('qcount').textContent='0';
+      $('btnMake').disabled=true;
+    }).catch(function(){$('hint').textContent='حصل خطأ في تحميل الأسئلة.'});
+  }
+
+  function make(){
+    var i=Number($('les').value||0), l=LESSONS[i];
+    var items=Object.keys(SEL).map(function(qi){return {quiz:l.qid,qi:Number(qi)}});
+    var ttl=$('ttl').value.trim()||('واجب: '+l.title);
+    $('btnMake').disabled=true;
+    post({action:'t_paper',token:TOK,stage:$('stg').value,qid:l.qid,title:ttl,items:items}).then(function(r){
+      $('btnMake').disabled=false;
+      if(!r||!r.ok){$('made').innerHTML='<div class="note">مش قادر أعمل الواجب ('+esc(r&&r.error||'')+').</div>';return}
+      $('made').innerHTML='<div class="card"><div class="ok">اتعمل الواجب: '+esc(ttl)+' — '+r.r.n+' سؤال</div>'+
+        '<div style="margin-top:6px">كود الواجب: <span class="code">'+esc(r.r.code)+'</span></div>'+
+        '<div class="sm" style="margin-top:6px">الطالب يفتح الصفحة دي ويكتب الكود، أو من صفحة الدرس على المنصة.</div>'+
+        '<div style="margin-top:8px"><a href="./lesson.html?q='+encodeURIComponent(l.qid)+'">صفحة الدرس</a></div></div>';
+    }).catch(function(){$('btnMake').disabled=false;$('made').innerHTML='<div class="note">حصل خطأ، جرّب تاني.</div>'});
+  }
+
+  function mine(){
+    $('mine').innerHTML='<div class="sm">بجيب واجباتك…</div>';
+    post({action:'t_myuploads',token:TOK}).then(function(r){
+      if(!r||!r.ok){$('mine').innerHTML='<div class="sm">مش قادر أجيب القائمة.</div>';return}
+      var rows=r.r||[];
+      if(!rows.length){$('mine').innerHTML='<div class="sm">مفيش واجبات لسه.</div>';return}
+      var h='<table><thead><tr><th>العنوان</th><th>المرحلة</th><th>عدد الأسئلة</th><th>الكود</th><th>التاريخ</th></tr></thead><tbody>';
+      rows.forEach(function(x){
+        h+='<tr><td>'+esc(x.title)+'</td><td>'+esc(SN[x.stage]||x.stage)+'</td><td>'+x.n+'</td><td><span class="code">'+esc(x.code)+'</span></td><td class="sm">'+esc(new Date(x.created).toLocaleString('ar-EG'))+'</td></tr>';
+      });
+      $('mine').innerHTML=h+'</tbody></table>';
+    }).catch(function(){$('mine').innerHTML='<div class="sm">حصل خطأ.</div>'});
+  }
+
+  $('btnLogin').onclick=function(){var c=$('tc').value.trim();if(!c){showLoginMsg('اكتب الكود الأول');return}login(c)};
+  $('tc').onkeydown=function(e){if(e.key==='Enter')$('btnLogin').click()};
+  $('btnOut').onclick=function(){try{LS.removeItem(CK)}catch(e){};location.reload()};
+  $('btnMake').onclick=make;
+  $('btnReload').onclick=mine;
+  $('tab1').onclick=function(){$('tab1').className='tab on';$('tab2').className='tab';$('p1').className='';$('p2').className='hidden'};
+  $('tab2').onclick=function(){$('tab2').className='tab on';$('tab1').className='tab';$('p2').className='';$('p1').className='hidden';mine()};
+
+  var saved='';
+  try{saved=LS.getItem(CK)||''}catch(e){}
+  if(saved){$('tc').value=saved;login(saved)}
+})();
+</script>
+</body>
+</html>
