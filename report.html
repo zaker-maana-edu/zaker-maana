@@ -144,16 +144,16 @@
     h+='<div class="meta"><div>الطالب: <b>'+esc(r.name)+'</b></div><div>الصف: <b>'+esc(SN[r.stage]||r.stage)+'</b></div>'+(r.cls?'<div>الفصل: <b>'+esc(r.cls)+'</b></div>':'')+'<div>تاريخ التقرير: <b>'+dt(Date.now())+'</b></div></div>';
     h+='<div class="kpis">'
       +'<div class="kpi"><b>'+r.lessons+'</b><small>دروس اتدرّب عليها</small></div>'
-      +'<div class="kpi"><b>'+avgTxt+'</b><small>متوسط أفضل نتيجة</small></div>'
+      +'<div class="kpi"><b>'+avgTxt+'</b><small>متوسط أفضل نتيجة لكل درس</small></div>'
       +'<div class="kpi"><b class="'+cls(r.pct)+'">'+r.pct+'%</b><small>نسبة الإجابات الصح</small></div>'
       +'<div class="kpi"><b>'+r.answers+'</b><small>إجمالي الإجابات</small></div>'
       +'<div class="kpi"><b class="g80">'+r.right+'</b><small>إجابات صح</small></div>'
       +'<div class="kpi"><b class="l50">'+r.wrong+'</b><small>إجابات غلط</small></div>'
       +'</div>';
     if(r.rows&&r.rows.length){
-      h+='<h3>التدريبات اللي اتحلت</h3><table><thead><tr><th>الدرس</th><th>المادة</th><th>أفضل نتيجة</th><th>النسبة</th><th>محاولات</th><th>آخر نشاط</th></tr></thead><tbody>';
+      h+='<h3>التدريبات اللي اتحلت</h3><table><thead><tr><th>الدرس</th><th>المادة</th><th>أفضل نتيجة<br><span class="sm">من اللي حلّه</span></th><th>النسبة</th><th>محاولات</th><th>أسئلة الدرس</th><th>آخر نشاط</th></tr></thead><tbody>';
       r.rows.forEach(function(x){
-        h+='<tr><td>'+esc(x.title)+'</td><td class="sm">'+esc(SB[x.subject]||x.subject||'—')+'</td><td>'+x.best+' / '+x.total+'</td><td class="pct '+cls(x.pct)+'">'+x.pct+'%</td><td>'+x.attempts+'</td><td class="sm">'+dt(x.t)+'</td></tr>';
+        h+='<tr><td>'+esc(x.title)+'</td><td class="sm">'+esc(SB[x.subject]||x.subject||'—')+'</td><td>'+x.best+' / '+(x.asked||x.total)+'</td><td class="pct '+cls(x.pct)+'">'+x.pct+'%</td><td>'+x.attempts+'</td><td class="sm">'+x.total+'</td><td class="sm">'+dt(x.t)+'</td></tr>';
       });
       h+='</tbody></table>';
     } else {
@@ -162,7 +162,7 @@
     h+='<div class="two" style="margin-top:14px">';
     h+='<div class="box"><h3 style="margin-top:0">نقاط محتاجة مراجعة</h3>';
     if(r.weak&&r.weak.length){
-      h+='<ul>'+r.weak.map(function(x){return '<li>'+esc(x.title)+' — أفضل نتيجة '+x.best+' من '+x.total+' ('+x.pct+'%)</li>'}).join('')+'</ul>';
+      h+='<ul>'+r.weak.map(function(x){return '<li>'+esc(x.title)+' — أفضل نتيجة '+x.best+' من '+(x.asked||x.total)+' ('+x.pct+'%) من '+x.total+' سؤال في الدرس</li>'}).join('')+'</ul>';
     } else { h+='<div class="sm">مفيش بيانات كفاية لسه.</div>'; }
     h+='</div>';
     h+='<div class="box"><h3 style="margin-top:0">أكتر حاجة اتحسنت</h3>';
