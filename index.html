@@ -13,6 +13,14 @@
     a.textContent='📊 لوحة التحكم';
     b.parentNode.insertBefore(a,b.nextSibling);
   }
+  var AMAP={"p4-t1-sci-f1d2":"516aICXSGOA","p4-t1-sci-f1d5":"wSDy2-H2k3M","p4-t1-sci-f2d1":"tfkng6vm-9w","p4-t1-sci-f3d2":"8aoVhpNkpeQ","p4-t1-sci-f3d3":"7zbH2fEFFAM","p4-t1-sci-f4d3":"5o1HWkgDOaI"};
+  function fixHash(){
+    var h=location.hash;if(!h)return;
+    var parts=h.replace(/^#\/?/,'').split('/'),ch=false,i;
+    for(i=0;i<parts.length;i++){if(AMAP[parts[i]]){parts[i]=AMAP[parts[i]];ch=true}}
+    if(ch)location.hash='#/'+parts.join('/');
+  }
+  window.addEventListener('hashchange',fixHash);fixHash();
   try{new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('DOMContentLoaded',inject);
 })();
