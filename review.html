@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراجعة الأخطاء | ذاكر معانا</title>
+<style>
+  :root{--bg:#fdf6ec;--ink:#233;--acc:#2a9d8f;--gold:#e9a23b;--red:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:860px;margin:0 auto;padding:18px}
+  h1{font-size:22px;margin:6px 0 12px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  label{font-weight:600;font-size:14px;display:block;margin:8px 0 4px}
+  input{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;font-family:inherit}
+  button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  button.g{background:var(--gold)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:160px}
+  .sm{font-size:13px;color:#667}
+  .note{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .note.bad{background:#fdecea;border-color:#f2b8b2;color:#8e2b22}
+  .hidden{display:none}
+  .q{border:1px solid #eee;border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}
+  .q .t{font-weight:700;margin-bottom:6px}
+  .opt{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:9px;cursor:pointer}
+  .opt:hover{background:#f2f8f7}
+  .opt input{width:auto}
+  .ok{color:#1e7f5c;font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  .big{font-size:32px;font-weight:800;color:var(--acc)}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sm"><a href="./index.html">ذاكر معانا</a> · مراجعة الأخطاء</div>
+  <h1>مراجعة الأخطاء</h1>
+
+  <div class="card" id="c1">
+    <div class="sm">اكتب كود الطالب، والنظام هيجيب الأسئلة اللي غلطت فيها ويسألك تاني لحد ما تتقنها.</div>
+    <label for="code">كود الطالب</label>
+    <input id="code" type="text" autocomplete="off" placeholder="مثال: ABCD1234EFGH">
+    <div class="row" style="margin-top:10px"><div><button id="btnIn">ابدأ المراجعة</button></div></div>
+    <div id="msg" class="note hidden"></div>
+  </div>
+
+  <div id="c2" class="card hidden">
+    <div class="row">
+      <div><span class="sm">الطالب:</span> <b id="sname"></b></div>
+      <div style="flex:0"><button id="btnOut" class="g">خروج</button></div>
+    </div>
+    <div id="stat" class="note" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:8px"><div style="flex:0"><button id="btnGo">راجع الأسئلة دي</button></div></div>
+  </div>
+
+  <div id="rev" class="hidden">
+    <div class="bar"><div><b id="prog">0 / 0</b> <span class="sm">سؤال</span></div><div><button id="btnSend">تسليم المراجعة</button></div></div>
+    <div id="qlist"></div>
+    <div class="row" style="margin:14px 0"><div style="flex:0"><button id="btnSend2" class="g">تسليم المراجعة</button></div></div>
+  </div>
+
+  <div id="res" class="hidden"></div>
+
+  <div class="sm" style="margin:16px 0">المراجعة بتسجل في سجل الطالب على المنصة، والسؤال اللي تصلحه بيخرج من قايمة الأخطاء.</div>
+</div>
+
+<script>
+(function(){
+  var W='https://zaker-backend.ahmedprali.workers.dev/';
+  var $=function(i){return document.getElementById(i)};
+  var QD=null, loadingQ=null, ME=null, ITEMS=[], REVL=[], PICK={}, DONE=false;
+  var SB={ara:'اللغة العربية',eng:'اللغة الإنجليزية',mat:'الرياضيات',sci:'العلوم',soc:'الدراسات الاجتماعية',isl:'التربية الدينية الإسلامية',chr:'التربية الدينية المسيحية',ict:'تكنولوجيا المعلومات'};
+
+  function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function rd(p){return fetch(p,{cache:'default'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t.replace(/\n$/,'')})}
+  function note(id,t,bad){var e=$(id);e.textContent=t;e.className='note';if(bad)e.classList.add('bad')}
+
+  function loadQ(){
+    if(QD)return Promise.resolve(QD);
+    if(loadingQ)return loadingQ;
+    loadingQ=rd('index.html?v='+Date.now()).then(function(h){
+      var m=h.match(/__QDADD=(\{[^}]*\})/);
+      var add=m?JSON.parse(m[1]):{};
+      var re=/G\('([^']+)'/g,list=[],x;
+      while((x=re.exec(h)))list.push(x[1]);
+      var qb=list.filter(function(f){return f.indexOf('qbank-')===0});
+      return Promise.all([rd(list[1]),rd(list[2])].concat(qb.map(rd))).then(function(p){
+        var q=JSON.parse(p[0]+p[1]);
+        for(var i=2;i<p.length;i++){
+          try{var o=JSON.parse(p[i]);for(var k in o){if(!q.q[k])q.q[k]=o[k];else if(add[k])q.q[k]=q.q[k].concat(o[k]);}}catch(e){}
+        }
+        QD=q;return q;
+      });
+    });
+    return loadingQ;
+  }
+
+  $('btnIn').onclick=function(){
+    var c=$('code').value.trim();
+    if(!c){note('msg','اكتب كود الطالب.',1);return}
+    note('msg','بجيب أخطاءك…');
+    post({action:'rev_list',code:c}).then(function(r){
+      if(!r||!r.ok){note('msg',(r&&r.error==='code')?'الكود مش مظبوط. اتأكد من الكود اللي على المنصة.':'مش قادر أدخل دلوقتي.',1);return}
+      ME={code:c,name:r.r.name,stage:r.r.stage};
+      ITEMS=r.r.items||[];
+      $('msg').className='note hidden';
+      $('c1').className='card hidden';
+      $('c2').className='card';
+      $('sname').textContent=ME.name;
+      showStat(r.r.total);
+    }).catch(function(){note('msg','حصل خطأ في الشبكة.',1)});
+  };
+
+  function showStat(total){
+    if(!total){
+      $('stat').className='note';
+      $('stat').textContent='مفيش أسئلة محتاجة مراجعة دلوقتي — كل أخطاءك اتصلحت. 👌';
+      $('btnGo').className='hidden';
+    } else {
+      $('stat').className='note';
+      $('stat').textContent='عندك '+total+' سؤال غلطت فيهم ومحتاجين مراجعة.';
+      $('btnGo').className='';
+    }
+  }
+
+  $('btnOut').onclick=function(){
+    ME=null;ITEMS=[];DONE=false;
+    $('c2').className='card hidden';$('c1').className='card';$('rev').className='hidden';$('res').className='hidden';$('code').value='';
+  };
+
+  $('btnGo').onclick=function(){
+    if(!ITEMS.length)return;
+    $('btnGo').disabled=true;
+    loadQ().then(function(qd){
+      PICK={};DONE=false;
+      var ok=[];
+      ITEMS.forEach(function(it){
+        var arr=qd.q[it.q]||[];
+        var o=arr[it.qi];
+        if(o)ok.push({q:it.q,qi:it.qi,o:o,title:it.title,subject:it.subject});
+      });
+      if(!ok.length){$('stat').textContent='مش لاقي نص الأسئلة في ملفات المنصة، جرّب تاني بعد شوية.';return}
+      renderRev(ok);
+    }).catch(function(){$('stat').textContent='مش قادر أجيب الأسئلة، جرّب تاني.'}).then(function(){$('btnGo').disabled=false});
+  };
+
+  function renderRev(list){
+    REVL=list;
+    $('c2').className='card hidden';
+    $('res').className='hidden';
+    $('rev').className='';
+    $('qlist').innerHTML=list.map(function(x,i){
+      var ch=(x.o.choices||[]).map(function(c,k){
+        return '<label class="opt"><input type="radio" name="r'+i+'" data-i="'+i+'" data-k="'+k+'"><span>'+esc(c)+'</span></label>';
+      }).join('');
+      return '<div class="q"><div class="sm">'+esc(x.title||'')+(x.subject?' · '+esc(SB[x.subject]||x.subject):'')+'</div><div class="t">'+(i+1)+') '+esc(x.o.q||'')+'</div>'+ch+'</div>';
+    }).join('');
+    Array.prototype.forEach.call($('qlist').querySelectorAll('input[type=radio]'),function(rb){
+      rb.onchange=function(){
+        PICK[Number(rb.getAttribute('data-i'))]=Number(rb.getAttribute('data-k'));
+        $('prog').textContent=Object.keys(PICK).length+' / '+list.length;
+      };
+    });
+    $('prog').textContent='0 / '+list.length;
+    window.scrollTo(0,0);
+  }
+
+  $('btnSend').onclick=function(){send()};
+  $('btnSend2').onclick=function(){send()};
+
+  function send(){
+    if(DONE)return;
+    var list=[];
+    Array.prototype.forEach.call($('qlist').querySelectorAll('.q'),function(el,i){list.push(i)});
+    var items=$('qlist').querySelectorAll('.q');
+    if(!items.length)return;
+    var un=items.length-Object.keys(PICK).length;
+    if(un>0&&!confirm('فيه '+un+' سؤال لسه مش متجاوب. تسلّم كده؟'))return;
+    DONE=true;
+    var payload=[];
+    Array.prototype.forEach.call(items,function(el,i){
+      var it=REVL[i];
+      if(!it)return;
+      payload.push({q:it.q,qi:it.qi,p:(PICK[i]===undefined?-1:PICK[i])});
+    });
+    $('rev').className='hidden';
+    $('res').className='';
+    $('res').innerHTML='<div class="card">بصحح المراجعة…</div>';
+    post({action:'rev_save',code:ME.code,answers:payload}).then(function(r){
+      if(!r||!r.ok){$('res').innerHTML='<div class="card"><div class="note bad">مش قادر أسجل المراجعة ('+esc(r&&r.error||'')+'). جرّب تاني.</div></div>';DONE=false;return}
+      showRes(r.r,payload);
+    }).catch(function(){$('res').innerHTML='<div class="card"><div class="note bad">حصل خطأ في الشبكة، جرّب تاني.</div></div>';DONE=false});
+  }
+
+  function showRes(r,payload){
+    var pct=r.total?Math.round(100*r.fixed/r.total):0;
+    var h='<div class="card"><div class="row"><div><div class="sm">اتصلح</div><div class="big">'+r.fixed+' / '+r.total+'</div></div><div><div class="sm">النسبة</div><div class="big" style="color:'+(pct>=80?'#1e7f5c':pct>=50?'#b8860b':'#c0392b')+'">'+pct+'%</div></div></div>';
+    h+='<div class="row" style="margin-top:12px"><div style="flex:0"><button id="btnBack">رجوع</button></div></div></div>';
+    h+='<div class="card"><h3 style="margin:0 0 8px">اللي راجعته</h3>';
+    r.rows.forEach(function(x,i){
+      var it=REVL[i]||{}, o=it.o||{}, ch=(o.choices||[]);
+      var mine=(payload[i]&&payload[i].p>=0)?ch[payload[i].p]:null;
+      h+='<div class="q"><div class="t">'+(i+1)+') '+esc(o.q||'')+'</div>';
+      h+='<div>'+(x.ok?'<span class="ok">صح ✓</span>':'<span class="bad">لسه غلط ✗</span>')+(mine!==null?' — اخترت: '+esc(mine):' — مفيش إجابة')+'</div>';
+      h+='<div class="sm">الإجابة الصح: <b>'+esc(ch[x.a]||'')+'</b></div>';
+      if(x.why)h+='<div class="sm">ليه: '+esc(x.why)+'</div>';
+      if(x.src)h+='<div class="sm">المصدر: '+esc(x.src)+'</div>';
+      h+='</div>';
+    });
+    h+='</div>';
+    $('res').innerHTML=h;
+    $('btnBack').onclick=refresh;
+    window.scrollTo(0,0);
+  }
+
+  function refresh(){
+    $('res').className='hidden';
+    $('c2').className='card';
+    post({action:'rev_list',code:ME.code}).then(function(r){
+      if(!r||!r.ok)return;
+      ITEMS=r.r.items||[];
+      showStat(r.r.total);
+      if(r.r.total){
+        $('stat').textContent+=' (لسه فيه '+r.r.total+' سؤال محتاج مراجعة)';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
