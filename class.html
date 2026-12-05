@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الفصول | ذاكر معانا</title>
+<style>
+  :root{--bg:#fdf6ec;--ink:#233;--acc:#2a9d8f;--gold:#e9a23b;--red:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:980px;margin:0 auto;padding:18px}
+  h1{font-size:22px;margin:6px 0 12px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  label{font-weight:600;font-size:14px;display:block;margin:8px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;font-family:inherit}
+  button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  button.g{background:var(--gold)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:170px}
+  .tabs{display:flex;gap:8px;margin:12px 0}
+  .tab{padding:9px 16px;border-radius:12px;background:#fff;border:1px solid #e3d9c8;cursor:pointer;font-weight:700}
+  .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .sm{font-size:13px;color:#667}
+  .note{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .ok{color:#1e7f5c;font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px;border-bottom:1px solid #eee;text-align:right}
+  .code{font-family:monospace;background:#eef;padding:3px 10px;border-radius:8px;font-size:17px;letter-spacing:1px}
+  .hidden{display:none}
+  .cls{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#f7f8f8;margin:6px 0;cursor:pointer}
+  .cls:hover{background:#eef7f5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sm"><a href="./index.html">ذاكر معانا</a> · الفصول</div>
+  <h1>الفصول والكود</h1>
+
+  <div class="tabs">
+    <div class="tab on" id="tT">للمدرس</div>
+    <div class="tab" id="tS">للطالب — دخول بكود فصل</div>
+  </div>
+
+  <div id="pT">
+    <div id="tlogin" class="card">
+      <div class="sm">ادخل بكود المدرس الأول.</div>
+      <label for="tc">كود المدرس</label>
+      <input id="tc" type="text" autocomplete="off">
+      <div class="row" style="margin-top:10px"><div><button id="btnLogin">دخول</button></div></div>
+      <div id="lmsg" class="note hidden"></div>
+    </div>
+
+    <div id="tapp" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div><span class="sm">المدرس:</span> <b id="tname"></b></div>
+          <div style="flex:0"><button id="btnOut" class="g">خروج</button></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div><label for="cname">اسم الفصل</label><input id="cname" type="text" placeholder="مثال: رابعة أ"></div>
+          <div><label for="cstage">المرحلة</label><select id="cstage"></select></div>
+          <div style="flex:0"><button id="btnNew">اعمل فصل</button></div>
+        </div>
+        <div id="cmsg" class="note hidden"></div>
+      </div>
+      <div class="card">
+        <div class="row"><div><b>فصولي</b></div><div style="flex:0"><button id="btnReload" class="g">تحديث</button></div></div>
+        <div id="clist" style="margin-top:10px"></div>
+      </div>
+      <div id="cview" class="card hidden"></div>
+    </div>
+  </div>
+
+  <div id="pS" class="hidden">
+    <div class="card">
+      <div class="sm">اكتب كود الفصل اللي المدرس اداهولك، وكود الطالب بتاعك.</div>
+      <label for="jcls">كود الفصل</label>
+      <input id="jcls" type="text" autocomplete="off" placeholder="مثال: ABCD2345">
+      <label for="jstu">كود الطالب</label>
+      <input id="jstu" type="text" autocomplete="off">
+      <div class="row" style="margin-top:10px"><div><button id="btnJoin">دخول الفصل</button></div></div>
+      <div id="jmsg" class="note hidden"></div>
+      <div class="sm" style="margin-top:8px">لو كنت فاتح المنصة في نفس المتصفح، ممكن تحتاج تكتب كودك تاني جوه المنصة بعد كده.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W='https://zaker-backend.ahmedprali.workers.dev/';
+  var LS=window.localStorage, CK='zk_tcode';
+  var $=function(i){return document.getElementById(i)};
+  var TOK='', STAGES=[];
+  var SN={KG:'تأسيس KG1',KG2:'تأسيس KG2',P1:'أولى ابتدائي',P2:'تانية ابتدائي',P3:'تالتة ابتدائي',P4:'رابعة ابتدائي',P5:'خامسة ابتدائي',P6:'سادسة ابتدائي',PR1:'أولى إعدادي',PR2:'تانية إعدادي',PR3:'تالتة إعدادي'};
+  function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function note(id,t,bad){var e=$(id);e.textContent=t;e.className='note';if(bad)e.classList.add('bad')}
+
+  function login(code){
+    note('lmsg','بدخل…');
+    post({code:code,login:true}).then(function(r){
+      if(!r||!r.ok||!r.teacher||!r.token){note('lmsg','الكود مش مظبوط أو الحساب مش مدرس.',1);return}
+      TOK=r.token; STAGES=r.stages||[];
+      try{LS.setItem(CK,code)}catch(e){}
+      $('tlogin').className='card hidden'; $('tapp').className='';
+      $('tname').textContent=r.name||'';
+      $('cstage').innerHTML=STAGES.map(function(s){return '<option value="'+s+'">'+esc(SN[s]||s)+'</option>'}).join('');
+      list();
+    }).catch(function(){note('lmsg','حصل خطأ في الشبكة.',1)});
+  }
+
+  function list(){
+    $('clist').innerHTML='<div class="sm">بجيب الفصول…</div>';
+    post({action:'t_class_list',token:TOK}).then(function(r){
+      if(!r||!r.ok){$('clist').innerHTML='<div class="sm">مش قادر أجيب الفصول.</div>';return}
+      var rows=r.r||[];
+      if(!rows.length){$('clist').innerHTML='<div class="sm">مفيش فصول لسه — اعمل فصل من فوق.</div>';return}
+      $('clist').innerHTML=rows.map(function(x){
+        return '<div class="cls" data-id="'+esc(x.id)+'"><div><b>'+esc(x.name)+'</b> <span class="sm">· '+esc(SN[x.stage]||x.stage)+' · '+x.n+' طالب</span></div><div><span class="code">'+esc(x.code)+'</span></div></div>';
+      }).join('');
+      Array.prototype.forEach.call($('clist').querySelectorAll('.cls'),function(el){
+        el.onclick=function(){view(el.getAttribute('data-id'))};
+      });
+    });
+  }
+
+  function view(id){
+    $('cview').className='card';
+    $('cview').innerHTML='<div class="sm">بجيب طلبة الفصل…</div>';
+    post({action:'t_class_view',token:TOK,id:id}).then(function(r){
+      if(!r||!r.ok){$('cview').innerHTML='<div class="note">مش قادر أفتح الفصل.</div>';return}
+      var c=r.r, st=c.students||[];
+      var h='<div class="row"><div><b>'+esc(c.name)+'</b> <span class="sm">· '+esc(SN[c.stage]||c.stage)+'</span></div><div style="flex:0">كود الفصل: <span class="code">'+esc(c.code)+'</span></div></div>';
+      if(!st.length){h+='<div class="note">لسه مفيش طلبة دخلوا بالكود.</div>';$('cview').innerHTML=h;return}
+      h+='<table style="margin-top:10px"><thead><tr><th>الطالب</th><th>إجابات</th><th>صح</th><th>النسبة</th><th>آخر نشاط</th></tr></thead><tbody>';
+      st.forEach(function(s){
+        h+='<tr><td>'+esc(s.name)+'</td><td>'+s.answers+'</td><td>'+s.right+'</td><td>'+(s.answers?('<b>'+s.pct+'%</b>'):'—')+'</td><td class="sm">'+(s.last?esc(new Date(s.last).toLocaleString('ar-EG')):'—')+'</td></tr>';
+      });
+      $('cview').innerHTML=h+'</tbody></table>';
+    });
+  }
+
+  function create(){
+    var nm=$('cname').value.trim(), st=$('cstage').value;
+    note('cmsg','بسجل…');
+    post({action:'t_class_new',token:TOK,name:nm,stage:st}).then(function(r){
+      if(!r||!r.ok){note('cmsg','مش قادر أعمل الفصل ('+esc(r&&r.error||'')+').',1);return}
+      note('cmsg','اتعمل الفصل «'+esc(r.r.name)+'» — كود الفصل: '+esc(r.r.code));
+      $('cname').value='';
+      list();
+    }).catch(function(){note('cmsg','حصل خطأ.',1)});
+  }
+
+  function join(){
+    var cc=$('jcls').value.trim().toUpperCase(), sc=$('jstu').value.trim();
+    if(!cc||!sc){note('jmsg','اكتب كود الفصل وكود الطالب.',1);return}
+    note('jmsg','بدخل الفصل…');
+    var sid='j'+Math.random().toString(36).slice(2,18);
+    post({action:'join',code:sc,cls:cc,sid:sid,login:true}).then(function(r){
+      if(!r||!r.ok){
+        var e=r&&r.error;
+        note('jmsg',e==='code'?'كود الفصل مش مظبوط.':e==='stage'?'الفصل مش لمرحلتك.':e==='invalid'?'كود الطالب مش مظبوط.':'مش قادر أدخل الفصل.',1);
+        return;
+      }
+      note('jmsg','تمام — دخلت فصل «'+esc(r.r.name)+'» ('+esc(SN[r.r.stage]||r.r.stage)+'). المدرس هيشوفك في فصله.');
+    }).catch(function(){note('jmsg','حصل خطأ.',1)});
+  }
+
+  $('btnLogin').onclick=function(){var c=$('tc').value.trim();if(!c){note('lmsg','اكتب الكود الأول',1);return}login(c)};
+  $('tc').onkeydown=function(e){if(e.key==='Enter')$('btnLogin').click()};
+  $('btnOut').onclick=function(){try{LS.removeItem(CK)}catch(e){};location.reload()};
+  $('btnNew').onclick=create;
+  $('btnReload').onclick=list;
+  $('btnJoin').onclick=join;
+  $('tT').onclick=function(){$('tT').className='tab on';$('tS').className='tab';$('pT').className='';$('pS').className='hidden'};
+  $('tS').onclick=function(){$('tS').className='tab on';$('tT').className='tab';$('pS').className='';$('pT').className='hidden'};
+
+  var saved='';
+  try{saved=LS.getItem(CK)||''}catch(e){}
+  if(saved){$('tc').value=saved;login(saved)}
+})();
+</script>
+</body>
+</html>
