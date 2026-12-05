@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل المحاولات | ذاكر معانا</title>
+<style>
+body{margin:0;background:#fff8ec;color:#1f3556;font-family:system-ui,sans-serif;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:22px;margin:6px 0 4px}
+p.sub{color:#5b6b82;font-size:14px;margin:0 0 14px}
+select,button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid #cfe0dd;background:#fff;color:#1f3556;width:100%;box-sizing:border-box;margin:6px 0}
+button{background:#2a9d8f;color:#fff;border:0;font-weight:700}
+.box{background:#fff;border:1px solid #eee2cf;border-radius:14px;padding:14px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;border-bottom:1px solid #eee;text-align:right;vertical-align:top}
+th{background:#f6f1e6;font-weight:700}
+.ok{color:#1e7d4f;font-weight:700}
+.no{color:#b3261e;font-weight:700}
+.stat{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+.stat div{background:#f2f7f5;border-radius:10px;padding:6px 10px}
+a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:9px 16px;border-radius:20px;text-decoration:none;font-weight:700;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">ذاكر معانا</a> ‹ سجل المحاولات</p>
+<h1>سجل المحاولات الكامل</h1>
+<p class="sub">كل إجابة سجّلها الطالب: الدرس، رقم السؤال، الإجابة اللي اختارها، صح ولا غلط، والوقت.</p>
+<div id="msg" class="box">جاري التحميل…</div>
+<div id="who" class="box" style="display:none">
+  <select id="stu" aria-label="الطالب"></select>
+  <button id="go" type="button">اعرض السجل</button>
+</div>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+  var W='https://zaker-backend.ahmedprali.workers.dev/';
+  var L=window.localStorage, KEY='zk_rt';
+  var msg=document.getElementById('msg'), who=document.getElementById('who'),
+      stu=document.getElementById('stu'), out=document.getElementById('out');
+  function tok(){try{return L.getItem(KEY)||''}catch(e){return ''}}
+  function post(body){
+    return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json()});
+  }
+  function fail(t){msg.textContent=t;msg.style.display='block'}
+  var T=tok(), mode='';
+  if(!T){fail('محتاج تسجّل دخول على المنصة الأول في نفس المتصفح، وبعدها ارجع للصفحة دي.');return;}
+  msg.textContent='بجيب الطلبة…';
+  post({action:'o_students',token:T}).then(function(r){
+    if(r&&r.ok){mode='admin';return r.r||r.students||[]}
+    return post({action:'t_grades',token:T}).then(function(t){
+      if(t&&t.ok){mode='teacher';return t.students||[]}
+      throw new Error('no');
+    });
+  }).then(function(list){
+    if(!list.length){fail('مفيش طلبة ظاهرين لحسابك.');return}
+    msg.style.display='none';who.style.display='block';
+    stu.innerHTML=list.map(function(s){
+      var id=s.id||s.sid||'', nm=s.name||'طالب';
+      return '<option value="'+id+'">'+nm+(s.stage?(' — '+s.stage):'')+'</option>';
+    }).join('');
+    load(list[0].id||list[0].sid);
+  }).catch(function(){fail('مقدرتش أجيب الطلبة. اتأكد إنك مسجّل دخول (أدمن أو مدرس).')});
+  document.getElementById('go').onclick=function(){load(stu.value)};
+  function fmt(ms){
+    try{
+      var d=new Date(ms+2*3600000);
+      var p=function(n){return (n<10?'0':'')+n};
+      return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());
+    }catch(e){return String(ms)}
+  }
+  var AR=['أ','ب','ج','د','هـ','و'];
+  function load(id){
+    if(!id)return;
+    out.innerHTML='<div class="box">بجيب السجل…</div>';
+    post({action:(mode==='admin'?'o_attlog':'t_attlog'),token:T,id:String(id),limit:1000}).then(function(r){
+      if(!r||!r.ok){out.innerHTML='<div class="box">مقدرتش أجيب السجل ('+((r&&r.error)||'خطأ')+').</div>';return}
+      var rows=r.r||[];
+      if(!rows.length){out.innerHTML='<div class="box">مفيش محاولات مسجلة للطالب ده لسه.</div>';return}
+      var c=0;rows.forEach(function(x){if(Number(x.correct))c++});
+      var head='<div class="box"><div class="stat"><div>الطالب: '+(r.name||'')+'</div><div>الصف: '+(r.stage||'')+
+        '</div><div>إجمالي الإجابات: '+rows.length+'</div><div class="ok">صح: '+c+'</div><div class="no">غلط: '+(rows.length-c)+'</div></div></div>';
+      var body='<div class="box"><table><thead><tr><th>الوقت</th><th>الدرس</th><th>سؤال</th><th>الإجابة</th><th>النتيجة</th></tr></thead><tbody>';
+      rows.forEach(function(x){
+        var pick=Number(x.pick);
+        body+='<tr><td>'+fmt(Number(x.time))+'</td><td>'+(x.title||x.quiz||'')+'</td><td>'+(Number(x.qi)+1)+
+          '</td><td>'+(pick>=0?AR[pick]||pick:'-')+'</td><td class="'+(Number(x.correct)?'ok':'no')+'">'+
+          (Number(x.correct)?'صح':'غلط')+'</td></tr>';
+      });
+      body+='</tbody></table></div>';
+      out.innerHTML=head+body;
+    }).catch(function(){out.innerHTML='<div class="box">حصل خطأ في الاتصال.</div>'});
+  }
+})();
+</script>
+</body>
+</html>
