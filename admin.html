@@ -82,7 +82,7 @@
   var W='https://zaker-backend.ahmedprali.workers.dev/';
   var $=function(i){return document.getElementById(i)};
   var TOK=sessionStorage.getItem('adm_tok')||'';
-  var D={stu:[],tea:[],cls:{},cdef:{},hw:[],qa:[]}, TAB='stu';
+  var D={stu:[],tea:[],cls:{},cdef:{},hw:[],qa:[],clsall:[]}, TAB='stu';
   var STG={KG:'كي جي 1',KG2:'كي جي 2',P1:'أولى ابتدائي',P2:'تانية ابتدائي',P3:'تالتة ابتدائي',P4:'رابعة ابتدائي',P5:'خامسة ابتدائي',P6:'سادسة ابتدائي',PR1:'أولى إعدادي',PR2:'تانية إعدادي',PR3:'تالتة إعدادي'};
   var SUB={ara:'عربي',eng:'إنجليزي',mat:'رياضيات',sci:'علوم',soc:'دراسات',isl:'دين إسلامي',chr:'دين مسيحي',ict:'تكنولوجيا'};
 
@@ -103,9 +103,9 @@
 
   function loadAll(){
     return Promise.all([
-      auth('o_summary'),auth('o_tlist'),auth('o_classes'),auth('o_classdefs'),auth('o_hw'),auth('o_qa'),auth('o_students')
+      auth('o_summary'),auth('o_tlist'),auth('o_classes'),auth('o_classdefs'),auth('o_hw'),auth('o_qa'),auth('o_students'),auth('o_cls_all')
     ]).then(function(v){
-      D.stu=v[0]||[];D.tea=v[1]||[];D.cls=v[2]||{};D.cdef=v[3]||{};D.hw=v[4]||[];D.qa=v[5]||[];
+      D.stu=v[0]||[];D.tea=v[1]||[];D.cls=v[2]||{};D.cdef=v[3]||{};D.hw=v[4]||[];D.qa=v[5]||[];D.clsall=v[7]||[];
       var cm={};(v[6]||[]).forEach(function(s){cm[s.id]=s.cls||''});
       D.stu.forEach(function(s){s.cls=cm[s.id]||''});
       $('login').className='hidden';$('dash').className='';
@@ -127,7 +127,7 @@
     var ncls=0;Object.keys(D.cls||{}).forEach(function(k){ncls+=(D.cls[k]||[]).length});
     var kp=[
       ['طالب نشط',act],['طالب موقوف',susp],['مدرّس',D.tea.length],
-      ['فصل',ncls],['واجب',D.hw.length],['محاولة اختبار',att],
+      ['فصل بكود',(D.clsall||[]).length],['واجب',D.hw.length],['محاولة اختبار',att],
       ['أيام حضور',attDays],['أسئلة فيها أخطاء',D.qa.length]
     ];
     $('kpis').innerHTML=kp.map(function(x){return '<div class="kpi"><div class="n">'+x[1]+'</div><div class="l">'+x[0]+'</div></div>'}).join('');
@@ -165,17 +165,20 @@
       }
     }
     if(TAB==='cls'){
-      var keys=Object.keys(D.cls||{});
-      if(!keys.length){h='<div class="empty">مفيش فصول معرّفة.</div>'}
+      if(!(D.clsall||[]).length){h='<div class="empty">مفيش فصول بكود لحد دلوقتي.</div>'}
       else{
-        h='<div class="scroll"><table><tr><th>الصف</th><th>الفصول</th><th>عدد الفصول</th></tr>';
-        keys.forEach(function(k){
-          var names=(D.cls[k]||[]);
-          var counts={};
-          D.stu.forEach(function(s){if(s.stage===k&&s.cls)counts[s.cls]=(counts[s.cls]||0)+1});
-          var cell=names.length?names.map(function(n){return esc(n)+(counts[n]?' <span class="sm">('+counts[n]+' طالب)</span>':'')}).join('، '):'—';
-          h+='<tr><td>'+esc(stg(k))+'</td><td>'+cell+'</td><td>'+names.length+'</td></tr>';
+        h='<div class="scroll"><table><tr><th>الفصل</th><th>الصف</th><th>المدرّس</th><th>كود الفصل</th><th>طلاب</th><th>تاريخ الإنشاء</th></tr>';
+        (D.clsall||[]).forEach(function(c){
+          var dt=c.created?new Date(c.created).toLocaleDateString('ar-EG'):'—';
+          h+='<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(stg(c.stage))+'</td><td>'+esc(c.teacher||'—')+
+             '</td><td><b>'+esc(c.code||'—')+'</b></td><td>'+(Number(c.n)||0)+'</td><td>'+esc(dt)+'</td></tr>';
         });
+        h+='</table></div>';
+      }
+      var lk=Object.keys(D.cls||{}).filter(function(k){return (D.cls[k]||[]).length});
+      if(lk.length){
+        h+='<div class="sm" style="margin-top:14px">قوائم فصول قديمة (بدون كود):</div><div class="scroll"><table>';
+        lk.forEach(function(k){h+='<tr><td>'+esc(stg(k))+'</td><td>'+esc((D.cls[k]||[]).join('، '))+'</td></tr>'});
         h+='</table></div>';
       }
     }
