@@ -44,6 +44,29 @@
   var W='https://zaker-backend.ahmedprali.workers.dev/';
   function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+  var QD=null, loadingQ=null;
+  function rd(p){return fetch(p,{cache:'default'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t.replace(/\n$/,'')})}
+  function loadQ(){
+    if(QD)return Promise.resolve(QD);
+    if(loadingQ)return loadingQ;
+    loadingQ=rd('index.html?v='+Date.now()).then(function(h){
+      var m=h.match(/__QDADD=(\{[^}]*\})/);
+      var add=m?JSON.parse(m[1]):{};
+      var re=/G\('([^']+)'/g,list=[],x;
+      while((x=re.exec(h)))list.push(x[1]);
+      var qb=list.filter(function(f){return f.indexOf('qbank-')===0});
+      return Promise.all([rd(list[1]),rd(list[2])].concat(qb.map(rd))).then(function(p){
+        var q=JSON.parse(p[0]+p[1]);
+        for(var i=2;i<p.length;i++){
+          try{var o=JSON.parse(p[i]);for(var k in o){if(!q.q[k])q.q[k]=o[k];else if(add[k])q.q[k]=q.q[k].concat(o[k]);}}catch(e){}
+        }
+        QD=q;return q;
+      });
+    });
+    return loadingQ;
+  }
+  function qtext(qid,qi){ if(!QD||!QD.q[qid]||!QD.q[qid][qi])return null; return QD.q[qid][qi]; }
+
   function arg(n){var m=new RegExp('[?&]'+n+'=([^&]+)').exec(location.search);return m?decodeURIComponent(m[1]):''}
   var Q=arg('q'), HW=arg('hw');
   var ttl=document.getElementById('ttl'),sub=document.getElementById('sub'),msg=document.getElementById('msg');
@@ -54,16 +77,21 @@
 
   function loadHw(id,title){
     qbox.innerHTML='<div class="box">بجيب الواجب…</div>';
-    post({action:'hwq',id:id}).then(function(r){
+    Promise.all([post({action:'hwq',id:id}),loadQ()]).then(function(res){
+      var r=res[0];
       if(!r||!r.ok){qbox.innerHTML='<div class="box">مش لاقي الواجب ده.</div>';return}
       var items=r.r.items||[];
       var h='<div class="box"><div class="q">'+esc(title||r.r.title||'واجب')+' — '+items.length+' سؤال</div>';
-      items.forEach(function(it,i){
-        h+='<div class="q">'+(i+1)+') '+esc(it.quiz)+' — سؤال '+((it.qi|0)+1)+'</div>';
+      items.forEach(function(it,i2){
+        var o=qtext(it.quiz,it.qi);
+        if(!o){h+='<div class="q">'+(i2+1)+') سؤال '+((it.qi|0)+1)+'</div>';return}
+        h+='<div class="q">'+(i2+1)+') '+esc(o.q||'')+'</div><ol class="ch">';
+        (o.choices||[]).forEach(function(c){h+='<li>'+esc(c)+'</li>'});
+        h+='</ol>';
       });
       h+='</div>';
       qbox.innerHTML=h+'<div class="note">ده عرض الواجب بالأسئلة المختارة. التصحيح وتسجيل الدرجة بيتم في المنصة بنفس حساب الطالب.</div>';
-    });
+    }).catch(function(){qbox.innerHTML='<div class="box">حصل خطأ في تحميل الواجب.</div>'});
   }
 
   function boot(){
