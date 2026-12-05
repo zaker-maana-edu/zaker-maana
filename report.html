@@ -216,7 +216,11 @@
   function list(){
     $('slist').innerHTML='<div class="sm">بجيب الطلبة…</div>';
     post({action:'t_grades',token:TOK}).then(function(r){
-      if(!r||!r.ok){$('slist').innerHTML='<div class="note">مش قادر أجيب قايمة الطلبة ('+esc(r&&r.error||'')+').</div>';return}
+      if(!r||!r.ok){
+        var e=r&&r.error;
+        $('slist').innerHTML='<div class="note">'+(e==='perm'?'حساب المدرس ده مش مفعّل عليه «درجات الطلبة»، فمش هيقدر يفتح تقارير. الإدارة لازم تفتحها من لوحة المالك (المدرّسين ← درجات الطلبة).':'مش قادر أجيب قايمة الطلبة ('+esc(e||'')+').')+'</div>';
+        return;
+      }
       var rows=r.students||[];
       if(!rows.length){$('slist').innerHTML='<div class="sm">مفيش طلبة مخصصين لحسابك لسه.</div>';return}
       $('slist').innerHTML=rows.map(function(x){
