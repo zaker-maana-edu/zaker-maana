@@ -74,6 +74,25 @@
     </div>
 
     <div class="card" id="pane"></div>
+
+  <div class="card" id="addstu">
+    <div class="sm">إضافة طالب جديد — الكود بيتولّد تلقائيًا.</div>
+    <label for="nName">اسم الطالب</label>
+    <input id="nName" type="text" placeholder="اسم الطالب">
+    <label for="nStage">الصف</label>
+    <select id="nStage">
+      <option value="KG">كي جي 1</option><option value="KG2">كي جي 2</option>
+      <option value="P1">أولى ابتدائي</option><option value="P2">تانية ابتدائي</option>
+      <option value="P3">تالتة ابتدائي</option><option value="P4">رابعة ابتدائي</option>
+      <option value="P5">خامسة ابتدائي</option><option value="P6">سادسة ابتدائي</option>
+      <option value="PR1">أولى إعدادي</option><option value="PR2">تانية إعدادي</option>
+      <option value="PR3">تالتة إعدادي</option>
+    </select>
+    <label for="nCls">الفصل (اختياري)</label>
+    <input id="nCls" type="text" placeholder="اسم الفصل">
+    <div class="row" style="margin-top:10px"><div style="flex:0"><button id="btnAddStu">إضافة طالب</button></div></div>
+    <div id="addMsg" class="note hidden"></div>
+  </div>
   </div>
 </div>
 
@@ -236,6 +255,19 @@
     }).catch(function(){note('حصل خطأ في الشبكة.',1)});
   };
   $('p').addEventListener('keydown',function(e){if(e.key==='Enter')$('btnIn').click()});
+
+  $('btnAddStu').onclick=function(){
+    var nm=$('nName').value.trim(), st=$('nStage').value, cl=$('nCls').value.trim();
+    var m=$('addMsg');
+    if(!nm){m.textContent='اكتب اسم الطالب.';m.className='note bad';return}
+    m.textContent='بضيف…';m.className='note';
+    post({action:'o_issue',token:TOK,stage:st,name:nm,cls:cl}).then(function(r){
+      if(!r||!r.ok){m.textContent='مقدرتش أضيف الطالب.';m.className='note bad';return}
+      m.textContent='اتضاف: '+r.r.name+' — كود الدخول: '+r.r.code;
+      m.className='note';$('nName').value='';$('nCls').value='';
+      loadAll().catch(function(){});
+    }).catch(function(){m.textContent='حصل خطأ في الشبكة.';m.className='note bad'});
+  };
 
   $('btnRel').onclick=function(){$('lastup').textContent='· بحدّث…';loadAll().catch(function(){})};
   $('btnOut').onclick=function(){
