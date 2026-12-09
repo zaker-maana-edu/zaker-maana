@@ -115,24 +115,54 @@
   function rd(p){return fetch(p,{cache:'default'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t.replace(/\n$/,'')})}
   function note(id,t,bad){var e=$(id);e.textContent=t;e.className='note';if(bad)e.classList.add('bad')}
 
-  function loadQ(){
-    if(QD)return Promise.resolve(QD);
-    if(loadingQ)return loadingQ;
-    loadingQ=rd('index.html?v='+Date.now()).then(function(h){
-      var m=h.match(/__QDADD=(\{[^}]*\})/);
-      var add=m?JSON.parse(m[1]):{};
-      var re=/G\('([^']+)'/g,list=[],x;
-      while((x=re.exec(h)))list.push(x[1]);
-      var qb=list.filter(function(f){return f.indexOf('qbank-')===0});
-      return Promise.all([rd(list[1]),rd(list[2])].concat(qb.map(rd))).then(function(p){
-        var q=JSON.parse(p[0]+p[1]);
-        for(var i=2;i<p.length;i++){
-          try{var o=JSON.parse(p[i]);for(var k in o){if(!q.q[k])q.q[k]=o[k];else if(add[k])q.q[k]=q.q[k].concat(o[k]);}}catch(e){}
-        }
-        QD=q;return q;
+
+  var STAMP='', BANKS={};
+  function stamp(){
+    if(STAMP)return Promise.resolve(STAMP);
+    var m=(document.documentElement.outerHTML||'').match(/SBV\s*=\s*'([^']+)'/);
+    if(m){STAMP=m[1];return Promise.resolve(STAMP)}
+    return rd('index.html?v='+Date.now()).then(function(h){var m2=h.match(/SBV\s*=\s*'([^']+)'/);STAMP=m2?m2[1]:'';return STAMP});
+  }
+  function bankFor(qid){
+    var s=String(qid||'').toLowerCase();
+    if(s.indexOf('kg2')===0)return 'kg2';
+    if(s.indexOf('kg')===0)return 'kg';
+    if(s.indexOf('pr1')===0)return 'pr1';
+    if(s.indexOf('pr2')===0)return 'pr2';
+    if(s.indexOf('pr3')===0)return 'pr3';
+    var m=s.match(/^p([1-6])/); if(m)return 'p'+m[1];
+    return '';
+  }
+  function loadBank(b){
+    if(!QD)QD={q:{}};
+    if(!b||BANKS[b])return Promise.resolve(QD);
+    return stamp().then(function(st){
+      if(!st)throw new Error('nostamp');
+      return rd('data/qb_'+b+'_'+st+'.json').then(function(t){
+        var j=null; try{j=JSON.parse(t)}catch(e){}
+        var q=(j&&((j.r&&j.r.q)||j.q))||null;
+        if(!q)return QD;
+        for(var k in q){if(!QD.q[k])QD.q[k]=q[k];}
+        BANKS[b]=1;return QD;
       });
     });
-    return loadingQ;
+  }
+  function loadBanksFor(qids){
+    if(!QD)QD={q:{}};
+    var need={};
+    (qids||[]).forEach(function(qid){var b=bankFor(qid);if(b)need[b]=1});
+    var bs=Object.keys(need);
+    if(!bs.length)return Promise.resolve(QD);
+    return Promise.all(bs.map(loadBank)).then(function(){return QD});
+  }
+  function loadQ(){
+    if(!QD)QD={q:{}};
+    var need={};
+    for(var i=0;i<LES.length;i++){var b=bankFor(LES[i].qid);if(b)need[b]=1}
+    if(!Object.keys(need).length&&ME&&ME.stage){var b0=bankFor(ME.stage);if(b0)need[b0]=1}
+    var bs=Object.keys(need);
+    if(!bs.length)return Promise.resolve(QD);
+    return Promise.all(bs.map(loadBank)).then(function(){return QD});
   }
 
   $('tE').onclick=function(){tab('e')};
