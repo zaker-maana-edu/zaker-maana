@@ -124,14 +124,23 @@ a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:8px 14px;border-r
   function tk(){return mode==='admin'?OT:T}
   function act(tn,on){return mode==='admin'?on:tn}
   post({action:'t_grades',token:T}).then(function(t){
-    if(t&&t.ok){mode='teacher';return t.students||[]}
-    return post({action:'o_resume',token:'',rt:T}).then(function(o){
-      if(!o||!o.ok||!o.token)throw new Error('auth');
-      OT=o.token;
-      return post({action:'o_students',token:OT}).then(function(s){
-        if(!s||!s.ok)throw new Error('perm');
-        mode='admin';
-        return s.r||s.students||[];
+    if(t&&t.ok){mode='teacher';return {list:t.students||[]}}
+    return post({code:T,login:true}).then(function(l){
+      if(!l||!l.ok||!l.token)return {list:null};
+      return post({action:'t_grades',token:l.token}).then(function(t2){
+        if(t2&&t2.ok){mode='teacher';T=l.token;return {list:t2.students||[]}}
+        return {list:null};
+      });
+    }).then(function(g){
+      if(g.list)return g.list;
+      return post({action:'o_resume',token:'',rt:T}).then(function(o){
+        if(!o||!o.ok||!o.token)throw new Error('auth');
+        OT=o.token;
+        return post({action:'o_students',token:OT}).then(function(s){
+          if(!s||!s.ok)throw new Error('perm');
+          mode='admin';
+          return s.r||s.students||[];
+        });
       });
     });
   }).then(function(list){
