@@ -58,7 +58,7 @@ a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:8px 14px;border-r
   var stu=document.getElementById('stu'), out1=document.getElementById('out1'), out2=document.getElementById('out2');
   var stat=document.getElementById('stat'), stat2=document.getElementById('stat2');
   var QD=null, loading=null;
-  function tok(){try{return L.getItem(TK)||''}catch(e){return ''}}
+  function tok(){return TK||''}
   function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function rd(p){return fetch(p,{cache:'default'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t.replace(/\n$/,'')})}
