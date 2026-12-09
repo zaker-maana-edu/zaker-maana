@@ -37,7 +37,7 @@ a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:9px 16px;border-r
 <script>
 (function(){
   var W='https://zaker-backend.ahmedprali.workers.dev/';
-  var L=window.localStorage, KEY='zk_rt';
+  var L=window.localStorage, KEY=(function(){try{return L.getItem('zk_tcode')?'zk_tcode':(L.getItem('zk_rt')?'zk_rt':'zk_tcode')}catch(e){return 'zk_tcode'}})();
   var msg=document.getElementById('msg'), who=document.getElementById('who'),
       stu=document.getElementById('stu'), out=document.getElementById('out');
   function tok(){try{return L.getItem(KEY)||''}catch(e){return ''}}
