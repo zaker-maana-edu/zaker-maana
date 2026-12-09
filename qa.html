@@ -53,7 +53,7 @@ a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:8px 14px;border-r
 <script>
 (function(){
   var W='https://zaker-backend.ahmedprali.workers.dev/';
-  var L=window.localStorage, TK='zk_rt';
+  var L=window.localStorage, TK=(function(){try{return L.getItem('zk_tcode')||L.getItem('zk_rt')||''}catch(e){return ''}})();
   var msg=document.getElementById('msg'), ui=document.getElementById('ui');
   var stu=document.getElementById('stu'), out1=document.getElementById('out1'), out2=document.getElementById('out2');
   var stat=document.getElementById('stat'), stat2=document.getElementById('stat2');
@@ -62,26 +62,47 @@ a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:8px 14px;border-r
   function post(b){return fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function rd(p){return fetch(p,{cache:'default'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t.replace(/\n$/,'')})}
-  function loadQ(){
-    if(QD)return Promise.resolve(QD);
-    if(loading)return loading;
-    loading=rd('index.html?v='+Date.now()).then(function(h){
-      var m=h.match(/__QDADD=(\{[^}]*\})/);
-      var add=m?JSON.parse(m[1]):{};
-      var re=/G\('([^']+)'/g,list=[],x;
-      while((x=re.exec(h)))list.push(x[1]);
-      var qb=list.filter(function(f){return f.indexOf('qbank-')===0});
-      var base=[list[0],list[1],list[2]];
-      return Promise.all([rd(base[1]),rd(base[2])].concat(qb.map(rd))).then(function(p){
-        var q=JSON.parse(p[0]+p[1]);
-        for(var i=2;i<p.length;i++){
-          try{var o=JSON.parse(p[i]);for(var k in o){if(!q.q[k])q.q[k]=o[k];else if(add[k])q.q[k]=q.q[k].concat(o[k]);}}catch(e){}
-        }
-        QD=q;return q;
+
+  var STAMP='', BANKS={};
+  function stamp(){
+    if(STAMP)return Promise.resolve(STAMP);
+    var m=(document.documentElement.outerHTML||'').match(/SBV\s*=\s*'([^']+)'/);
+    if(m){STAMP=m[1];return Promise.resolve(STAMP)}
+    return rd('index.html?v='+Date.now()).then(function(h){var m2=h.match(/SBV\s*=\s*'([^']+)'/);STAMP=m2?m2[1]:'';return STAMP});
+  }
+  function bankFor(qid){
+    var s=String(qid||'').toLowerCase();
+    if(s.indexOf('kg2')===0)return 'kg2';
+    if(s.indexOf('kg')===0)return 'kg';
+    if(s.indexOf('pr1')===0)return 'pr1';
+    if(s.indexOf('pr2')===0)return 'pr2';
+    if(s.indexOf('pr3')===0)return 'pr3';
+    var m=s.match(/^p([1-6])/); if(m)return 'p'+m[1];
+    return '';
+  }
+  function loadBank(b){
+    if(!QD)QD={q:{}};
+    if(!b||BANKS[b])return Promise.resolve(QD);
+    return stamp().then(function(st){
+      if(!st)throw new Error('nostamp');
+      return rd('data/qb_'+b+'_'+st+'.json').then(function(t){
+        var j=null; try{j=JSON.parse(t)}catch(e){}
+        var q=(j&&((j.r&&j.r.q)||j.q))||null;
+        if(!q)return QD;
+        for(var k in q){if(!QD.q[k])QD.q[k]=q[k];}
+        BANKS[b]=1;return QD;
       });
     });
-    return loading;
   }
+  function loadBanksFor(qids){
+    if(!QD)QD={q:{}};
+    var need={};
+    (qids||[]).forEach(function(qid){var b=bankFor(qid);if(b)need[b]=1});
+    var bs=Object.keys(need);
+    if(!bs.length)return Promise.resolve(QD);
+    return Promise.all(bs.map(loadBank)).then(function(){return QD});
+  }
+  function loadQ(){return loadBanksFor([])}
   function qtext(qid,qi){
     if(!QD||!QD.q[qid]||!QD.q[qid][qi])return {q:'',ch:[]};
     var o=QD.q[qid][qi];return {q:o.q||'',ch:o.choices||[]};
@@ -127,37 +148,39 @@ a.b{display:inline-block;background:#2a9d8f;color:#fff;padding:8px 14px;border-r
   function showStudent(){
     var sid=stu.value; if(!sid)return;
     out1.innerHTML='<div class="box">بجيب السجل…</div>';stat.textContent='';
-    Promise.all([post({action:act('t_attlog','o_attlog'),token:tk(),id:sid,limit:2000}),loadQ()]).then(function(res){
-      var r=res[0];
+    post({action:act('t_attlog','o_attlog'),token:tk(),id:sid,limit:2000}).then(function(r){
       if(!r||!r.ok){out1.innerHTML='<div class="box">مش قادر أجيب السجل.</div>';return}
       var rows=(r.r||[]).filter(function(x){return x.correct===0});
       var tot=(r.r||[]).length;
       stat.textContent=(r.name||'')+' — '+rows.length+' غلط من '+tot+' إجابة';
       if(!rows.length){out1.innerHTML='<div class="box">مفيش أخطاء مسجلة للطالب ده.</div>';return}
-      var h='<div class="box"><table><thead><tr><th>الدرس</th><th>س</th><th>السؤال</th><th>اختار</th><th>الإجابة الصح</th><th>الشرح والمصدر</th><th>الوقت</th></tr></thead><tbody>';
-      rows.forEach(function(x){
-        var qt=qtext(x.quiz,x.qi);
-        h+='<tr><td>'+esc(x.title||x.quiz)+'</td><td>'+((x.qi|0)+1)+'</td><td class="q">'+esc(qt.q)+'</td><td class="no">'+esc(qt.ch[x.pick]!=null?qt.ch[x.pick]:('اختيار '+((x.pick|0)+1)))+'</td><td>'+ansCell(x.ans,qt)+'</td><td>'+whyCell(x.ans)+'</td><td class="sm">'+esc(new Date(x.time).toLocaleString('ar-EG'))+'</td></tr>';
+      return loadBanksFor(rows.map(function(x){return x.quiz})).then(function(){
+        var h='<div class="box"><table><thead><tr><th>الدرس</th><th>س</th><th>السؤال</th><th>اختار</th><th>الإجابة الصح</th><th>الشرح والمصدر</th><th>الوقت</th></tr></thead><tbody>';
+        rows.forEach(function(x){
+          var qt=qtext(x.quiz,x.qi);
+          h+='<tr><td>'+esc(x.title||x.quiz)+'</td><td>'+((x.qi|0)+1)+'</td><td class="q">'+esc(qt.q)+'</td><td class="no">'+esc(qt.ch[x.pick]!=null?qt.ch[x.pick]:('اختيار '+((x.pick|0)+1)))+'</td><td>'+ansCell(x.ans,qt)+'</td><td>'+whyCell(x.ans)+'</td><td class="sm">'+esc(new Date(x.time).toLocaleString('ar-EG'))+'</td></tr>';
+        });
+        out1.innerHTML=h+'</tbody></table></div>';
       });
-      out1.innerHTML=h+'</tbody></table></div>';
     }).catch(function(){out1.innerHTML='<div class="box">حصل خطأ في التحميل.</div>'});
   }
 
   function showTop(){
     out2.innerHTML='<div class="box">بجمع الأخطاء…</div>';stat2.textContent='';
-    Promise.all([post({action:act('t_qa','o_qa'),token:tk()}),loadQ()]).then(function(res){
-      var r=res[0];
+    post({action:act('t_qa','o_qa'),token:tk()}).then(function(r){
       if(!r||!r.ok){out2.innerHTML='<div class="box">مش قادر أجمع الأخطاء.</div>';return}
       var rows=r.rows||[];
       stat2.textContent=rows.length+' سؤال فيه أخطاء';
       if(!rows.length){out2.innerHTML='<div class="box">مفيش أخطاء مسجلة لسه.</div>';return}
-      var h='<div class="box"><table><thead><tr><th>الدرس</th><th>س</th><th>السؤال</th><th>غلط / إجمالي</th><th>النسبة</th><th>الإجابة الصح</th></tr></thead><tbody>';
-      rows.forEach(function(x){
-        var qt=qtext(x.quiz,x.qi);
-        var pc=x.n?Math.round(100*x.wrong/x.n):0;
-        h+='<tr><td>'+esc(x.title||x.quiz)+'</td><td>'+((x.qi|0)+1)+'</td><td class="q">'+esc(qt.q)+'</td><td class="no">'+x.wrong+' / '+x.n+'</td><td>'+pc+'%</td><td>'+ansCell(x.ans,qt)+'</td></tr>';
+      return loadBanksFor(rows.map(function(x){return x.quiz})).then(function(){
+        var h='<div class="box"><table><thead><tr><th>الدرس</th><th>س</th><th>السؤال</th><th>غلط / إجمالي</th><th>النسبة</th><th>الإجابة الصح</th></tr></thead><tbody>';
+        rows.forEach(function(x){
+          var qt=qtext(x.quiz,x.qi);
+          var pc=x.n?Math.round(100*x.wrong/x.n):0;
+          h+='<tr><td>'+esc(x.title||x.quiz)+'</td><td>'+((x.qi|0)+1)+'</td><td class="q">'+esc(qt.q)+'</td><td class="no">'+x.wrong+' / '+x.n+'</td><td>'+pc+'%</td><td>'+ansCell(x.ans,qt)+'</td></tr>';
+        });
+        out2.innerHTML=h+'</tbody></table></div>';
       });
-      out2.innerHTML=h+'</tbody></table></div>';
     }).catch(function(){out2.innerHTML='<div class="box">حصل خطأ في التحميل.</div>'});
   }
 
