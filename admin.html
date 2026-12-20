@@ -245,11 +245,11 @@
     var u=$('u').value.trim(),p=$('p').value;
     if(!u||!p){note('اكتب اسم المستخدم وكلمة المرور.',1);return}
     note('بدخل…');
-    post({action:'o_login',user:u,pass:p}).then(function(r){
+    post({action:'o_login',user:u,pass:p,remember:true}).then(function(r){
       if(!r||!r.ok){
         note(r&&r.error==='locked'?'الحساب مقفول مؤقتًا بعد محاولات كتير. جرّب بعد شوية.':'البيانات مش مظبوطة.',1);return;
       }
-      TOK=r.token;sessionStorage.setItem('adm_tok',TOK);
+      TOK=r.token;sessionStorage.setItem('adm_tok',TOK);if(r.rt){try{localStorage.setItem('zk_rt',r.rt)}catch(e){}}
       $('p').value='';$('msg').className='note hidden';
       loadAll().catch(function(){});
     }).catch(function(){note('حصل خطأ في الشبكة.',1)});
@@ -282,7 +282,7 @@
     if(TOK){loadAll().catch(function(){});return}
     if(rt&&rt.length>=40){
       post({action:'o_resume',rt:rt}).then(function(r){
-        if(r&&r.ok&&r.token){TOK=r.token;sessionStorage.setItem('adm_tok',TOK);return loadAll()}
+        if(r&&r.ok&&r.token){TOK=r.token;sessionStorage.setItem('adm_tok',TOK);if(r.rt){try{localStorage.setItem('zk_rt',r.rt)}catch(e){}}return loadAll()}
         showLogin('');
       }).catch(function(){showLogin('')});
     } else showLogin('');
